@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solara Share</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: {
+              950: '#09090b',
+              900: '#111116',
+              850: '#17171f',
+              800: '#1e1e28',
+              700: '#2b2b38'
+            },
+            solara: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .solara-btn {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    }
+    .solara-btn:hover {
+      background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 100%);
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #111116; }
+    ::-webkit-scrollbar-thumb { background: #2b2b38; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f52; }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-zinc-100 min-h-screen flex flex-col selection:bg-solara-500 selection:text-obsidian-950">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 h-16 bg-obsidian-950/90 backdrop-blur-md border-b border-obsidian-800 px-3 sm:px-5 flex items-center justify-between gap-3">
+    <!-- Left: Hamburger + Brand Logo -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <button onclick="toggleMobileSidebar()" aria-label="Toggle Menu" class="p-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian-900 transition">
+        <i class="fa-solid fa-bars text-base"></i>
+      </button>
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl solara-btn flex items-center justify-center text-obsidian-950 font-extrabold shadow-lg shadow-amber-500/20 group-hover:scale-105 transition">
+          <i class="fa-solid fa-play text-sm ml-0.5"></i>
+        </div>
+        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+          Solara <span class="text-solara-400">Share</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Center: Search Input -->
+    <div class="flex-1 max-w-xl mx-2">
+      <div class="relative flex items-center">
+        <input
+          id="searchInput"
+          type="text"
+          oninput="handleSearchInput(event)"
+          placeholder="Search videos, creators, descriptions..."
+          class="w-full bg-obsidian-900 border border-obsidian-800 focus:border-solara-500 rounded-full py-2 pl-4 pr-10 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition"
+        />
+        <button onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-3 text-zinc-500 hover:text-zinc-200 p-1" title="Clear search">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Setup SQL, Upload, Auth / User Menu -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="openModal('sqlSetupModal')" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-obsidian-800 text-xs font-semibold text-zinc-300 transition">
+        <i class="fa-solid fa-database text-solara-400"></i> Setup SQL
+      </button>
+
+      <button onclick="openUploadModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs sm:text-sm font-bold text-solara-400 transition">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span class="hidden sm:inline">Upload</span>
+      </button>
+
+      <!-- Logged Out Button -->
+      <button id="signInBtn" onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs sm:text-sm shadow transition">
+        Sign In
+      </button>
+
+      <!-- Logged In User Menu -->
+      <div id="userMenu" class="hidden relative">
+        <button onclick="toggleUserDropdown()" class="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-obsidian-800 transition">
+          <div id="navUserAvatar" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-obsidian-950 overflow-hidden bg-solara-500">U</div>
+          <span id="navUsernameText" class="hidden lg:inline text-xs font-bold text-zinc-200 max-w-[110px] truncate">Creator</span>
+          <i class="fa-solid fa-chevron-down text-[10px] text-zinc-400"></i>
+        </button>
+
+        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 bg-obsidian-900 border border-obsidian-700 rounded-2xl shadow-2xl py-2 z-50">
+          <div class="px-4 py-2 border-b border-obsidian-800">
+            <p id="dropdownUsername" class="text-sm font-bold text-white truncate flex items-center gap-1">Username</p>
+            <p id="dropdownEmail" class="text-xs text-zinc-400 truncate">user@example.com</p>
+          </div>
+          <button onclick="openChannelView(state.user.id); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
+            <i class="fa-solid fa-id-badge w-4"></i> View My Channel
+          </button>
+          <button onclick="openEditProfileModal(); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
+            <i class="fa-solid fa-pen-to-square w-4"></i> Edit Channel & Links
+          </button>
+          <button onclick="navigateTo('studio'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
+            <i class="fa-solid fa-clapperboard w-4"></i> My Channel / Studio
+          </button>
+          <button onclick="navigateTo('liked'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
+            <i class="fa-solid fa-heart w-4"></i> Liked Videos
+          </button>
+          <button onclick="openModal('sqlSetupModal'); toggleUserDropdown();" class="md:hidden w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 flex items-center gap-2.5">
+            <i class="fa-solid fa-database w-4 text-solara-400"></i> Setup SQL
+          </button>
+          <button onclick="signOutUser(); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-red-400 hover:bg-obsidian-800 flex items-center gap-2.5 border-t border-obsidian-800 mt-1">
+            <i class="fa-solid fa-right-from-bracket w-4"></i> Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL: SIDEBAR + CONTENT -->
+  <div class="flex-1 flex relative">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 z-30 bg-black/70 lg:hidden"></div>
+
+    <!-- Left Navigation Rail -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-60 bg-obsidian-950 border-r border-obsidian-800/80 p-3 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 overflow-y-auto">
+      <div class="space-y-1">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-obsidian-850 text-solara-400 transition">
+          <i class="fa-solid fa-house w-5 text-center"></i>
+          <span>Home</span>
+        </button>
+        <button data-nav="subscriptions" onclick="navigateTo('subscriptions')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
+          <i class="fa-solid fa-bell w-5 text-center"></i>
+          <span>Subscriptions</span>
+        </button>
+        <button data-nav="studio" onclick="navigateTo('studio')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
+          <i class="fa-solid fa-film w-5 text-center"></i>
+          <span>My Channel / Studio</span>
+        </button>
+        <button data-nav="editProfile" onclick="openEditProfileModal()" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
+          <i class="fa-solid fa-user-pen w-5 text-center"></i>
+          <span>Customize Profile</span>
+        </button>
+        <button data-nav="liked" onclick="navigateTo('liked')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
+          <i class="fa-solid fa-thumbs-up w-5 text-center"></i>
+          <span>Liked Videos</span>
+        </button>
+
+        <!-- Subscribed Channels List -->
+        <div id="sidebarSubsContainer" class="hidden pt-4 mt-3 border-t border-obsidian-800/80">
+          <p class="px-3.5 pb-2 text-[11px] font-bold uppercase tracking-wider text-zinc-500">Following</p>
+          <div id="sidebarSubsList" class="space-y-0.5"></div>
+        </div>
+      </div>
+
+      <!-- Footer Links -->
+      <div class="pt-4 mt-4 border-t border-obsidian-800/80 px-2 space-y-2 text-[11px] text-zinc-500">
+        <div class="flex items-center justify-between">
+          <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 text-zinc-400">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Connecting...
+          </span>
+          <button onclick="openModal('cookieModal')" class="hover:text-zinc-300 underline">Cookies</button>
+        </div>
+        <p class="text-zinc-600">© Solara Share</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1600px] mx-auto w-full">
+
+      <!-- Optional Schema Setup Notice -->
+      <div id="schemaNoticeBanner" class="hidden mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <i class="fa-solid fa-triangle-exclamation text-solara-400 text-lg mt-0.5 sm:mt-0"></i>
+          <div>
+            <p class="text-sm font-bold text-white">Supabase tables or columns need setup</p>
+            <p class="text-xs text-zinc-300">Run the SQL script in your Supabase SQL Editor so uploads, profiles, links, and comments work smoothly.</p>
+          </div>
+        </div>
+        <button onclick="openModal('sqlSetupModal')" class="px-4 py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs shrink-0">
+          View Setup SQL
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 1: FEED GRID VIEW (Home, Subscriptions, Studio, Liked)       -->
+      <!-- ================================================================= -->
+      <section id="feedView">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h1 id="feedHeading" class="text-2xl font-extrabold text-white tracking-tight">Recommended Videos</h1>
+            <p id="feedSubheading" class="text-sm text-zinc-400 mt-0.5">Fresh uploads from creators across Solara Share</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Video Sort Filter Controls -->
+            <div class="inline-flex bg-obsidian-900 border border-obsidian-800 rounded-xl p-1 text-xs font-semibold">
+              <button data-sort="newest" onclick="setFeedSort('newest')" class="feed-sort-btn px-3 py-1 rounded-lg bg-obsidian-800 text-solara-400 transition">Newest</button>
+              <button data-sort="popular" onclick="setFeedSort('popular')" class="feed-sort-btn px-3 py-1 rounded-lg text-zinc-400 hover:text-white transition">Most Popular</button>
+              <button data-sort="oldest" onclick="setFeedSort('oldest')" class="feed-sort-btn px-3 py-1 rounded-lg text-zinc-400 hover:text-white transition">Oldest</button>
+            </div>
+            <button onclick="loadCurrentFeed()" class="px-3 py-1.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-zinc-300 flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-rotate-right"></i> Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Single Subtle Dismissible Banner Ad -->
+        <div id="slimBannerAd" class="mb-6 px-4 py-2.5 rounded-2xl bg-obsidian-900/90 border border-obsidian-800 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="px-2 py-0.5 rounded bg-obsidian-800 text-[10px] font-bold uppercase tracking-wider text-solara-400 shrink-0">Sponsored</span>
+            <p class="text-xs text-zinc-300 truncate">
+              Share crisp videos with your community on <strong class="text-white">Solara Share</strong> — creator-first &amp; distraction-free.
+            </p>
+          </div>
+          <button onclick="dismissBannerAd()" aria-label="Dismiss sponsored banner" class="text-zinc-500 hover:text-zinc-200 p-1 rounded-lg hover:bg-obsidian-800 transition shrink-0">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+
+        <!-- Loading Skeleton Grid -->
+        <div id="feedLoadingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div class="space-y-3 animate-pulse">
+            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="flex gap-3">
+              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
+                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3 animate-pulse">
+            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="flex gap-3">
+              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
+                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3 animate-pulse">
+            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="flex gap-3">
+              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
+                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3 animate-pulse">
+            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="flex gap-3">
+              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="flex-1 space-y-2">
+                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
+                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Videos Grid -->
+        <div id="videosGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+
+        <!-- Empty State -->
+        <div id="feedEmptyState" class="hidden py-16 text-center bg-obsidian-900/50 border border-obsidian-800 rounded-3xl px-4">
+          <div class="w-14 h-14 rounded-2xl bg-obsidian-850 text-solara-400 flex items-center justify-center mx-auto mb-3 text-xl">
+            <i class="fa-solid fa-film"></i>
+          </div>
+          <h3 id="emptyStateTitle" class="text-lg font-bold text-white">No videos found</h3>
+          <p id="emptyStateDesc" class="text-sm text-zinc-400 mt-1 max-w-md mx-auto">Be the first to upload a video to Solara Share or try a different search filter.</p>
+          <button onclick="openUploadModal()" class="mt-4 px-5 py-2.5 rounded-xl solara-btn text-obsidian-950 font-bold text-sm">
+            Upload a Video
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 2: WATCH VIDEO VIEW (Player, Actions, Comments, Recommended) -->
+      <!-- ================================================================= -->
+      <section id="watchView" class="hidden">
+        <button onclick="navigateTo('home')" class="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-solara-400 transition">
+          <i class="fa-solid fa-arrow-left"></i> Back to Feed
+        </button>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <!-- Primary Column: Player + Metadata + Creator Controls + Comments -->
+          <div class="xl:col-span-2 space-y-4">
+            <!-- Video Player Wrapper -->
+            <div id="playerContainer" class="relative bg-black rounded-2xl overflow-hidden border border-obsidian-800 shadow-2xl">
+              <video
+                id="mainVideoPlayer"
+                playsinline
+                controls
+                onplay="recordVideoViewOnce()"
+                onended="handleVideoEnded()"
+                class="w-full aspect-video max-h-[72vh] bg-black block"
+              ></video>
+
+              <!-- Custom Overlay Controls Bar (Fullscreen, Theater, Speed, Autoplay) -->
+              <div class="bg-obsidian-900/95 border-t border-obsidian-800 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <button onclick="cyclePlaybackSpeed()" class="px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 text-zinc-200 font-semibold transition" title="Playback Speed">
+                    Speed: <span id="playbackSpeedLabel" class="text-solara-400">1x</span>
+                  </button>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian-850 text-zinc-300 cursor-pointer select-none">
+                    <input id="autoplayNextToggle" type="checkbox" checked class="accent-amber-500 rounded" />
+                    <span>Autoplay Next</span>
+                  </label>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleTheaterMode()" class="px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 text-zinc-200 font-semibold flex items-center gap-1.5 transition" title="Theater Mode">
+                    <i class="fa-solid fa-tv"></i>
+                    <span class="hidden sm:inline">Theater</span>
+                  </button>
+                  <button onclick="togglePlayerFullscreen()" class="px-3 py-1 rounded-lg solara-btn text-obsidian-950 font-bold flex items-center gap-1.5 transition" title="Fullscreen (F)">
+                    <i class="fa-solid fa-expand"></i>
+                    <span>Fullscreen</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Video Title -->
+            <h1 id="watchVideoTitle" class="text-lg sm:text-2xl font-extrabold text-white leading-snug">Video Title</h1>
+
+            <!-- Creator Row & Action Buttons -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-obsidian-800">
+              <div class="flex items-center gap-3">
+                <div id="watchCreatorAvatar" onclick="if(state.currentVideo) openChannelView(state.currentVideo.user_id)" title="View Channel" class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-obsidian-950 text-base shrink-0 cursor-pointer overflow-hidden border border-obsidian-700">C</div>
+                <div>
+                  <p id="watchCreatorName" onclick="if(state.currentVideo) openChannelView(state.currentVideo.user_id)" class="font-bold text-white hover:text-solara-400 cursor-pointer text-sm sm:text-base flex items-center gap-1.5 transition">Creator Name</p>
+                  <p id="watchSubscriberCount" class="text-xs text-zinc-400">0 subscribers</p>
+                </div>
+                <button id="subscribeBtn" onclick="toggleSubscription()" class="ml-2 px-4 py-2 rounded-full font-bold text-xs sm:text-sm transition bg-white text-obsidian-950 hover:bg-zinc-200">
+                  Subscribe
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="likeVideoBtn" onclick="toggleLikeVideo()" class="px-4 py-2 rounded-full bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs sm:text-sm font-bold text-zinc-200 flex items-center gap-2 transition">
+                  <i id="likeVideoIcon" class="fa-regular fa-thumbs-up"></i>
+                  <span id="likeVideoCount">0</span>
+                </button>
+                <button onclick="shareCurrentVideo()" class="px-4 py-2 rounded-full bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs sm:text-sm font-semibold text-zinc-200 flex items-center gap-2 transition">
+                  <i class="fa-solid fa-share"></i>
+                  <span>Share</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Creator Controls Panel (Only visible to the video owner) -->
+            <div id="creatorControlsPanel" class="hidden p-4 rounded-2xl bg-obsidian-900 border border-solara-500/30 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-solara-500/20 text-solara-400 text-xs font-bold">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Creator Controls
+                  </span>
+                  <span class="text-xs text-zinc-400">Manage this video &amp; comment filters</span>
+                </div>
+                <button onclick="openDeleteVideoModal()" class="px-3.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-bold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-trash"></i> Delete Video
+                </button>
+              </div>
+
+              <!-- Banned Words Manager -->
+              <div class="pt-3 border-t border-obsidian-800 space-y-2.5">
+                <label class="block text-xs font-bold text-zinc-300">Banned Comment Words (blocked automatically in comments)</label>
+                <div class="flex gap-2">
+                  <input
+                    id="bannedWordInput"
+                    type="text"
+                    placeholder="Add a banned word or phrase..."
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();addBannedWord();}"
+                    class="flex-1 bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                  />
+                  <button onclick="addBannedWord()" class="px-4 py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs shrink-0">
+                    Add Word
+                  </button>
+                </div>
+                <div id="bannedWordsChips" class="flex flex-wrap gap-2 pt-1"></div>
+              </div>
+            </div>
+
+            <!-- Video Description Box -->
+            <div class="p-4 rounded-2xl bg-obsidian-900 border border-obsidian-800/90 space-y-2">
+              <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-zinc-200">
+                <span id="watchViewsText">0 views</span>
+                <span>•</span>
+                <span id="watchDateText">Just now</span>
+              </div>
+              <p id="watchDescriptionText" class="text-sm text-zinc-300 whitespace-pre-line leading-relaxed"></p>
+            </div>
+
+            <!-- Comments Section -->
+            <div class="pt-2 space-y-4">
+              <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                <span>Comments</span>
+                <span id="commentCountBadge" class="text-sm font-semibold text-zinc-400">(0)</span>
+              </h2>
+
+              <!-- Add Comment Form -->
+              <form onsubmit="submitComment(event)" class="flex items-start gap-3">
+                <div id="commentCurrentUserAvatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center font-bold text-xs text-zinc-400 shrink-0 mt-0.5 overflow-hidden">?</div>
+                <div class="flex-1 space-y-2">
+                  <input
+                    id="commentInput"
+                    type="text"
+                    required
+                    placeholder="Add a public comment..."
+                    class="w-full bg-transparent border-b border-obsidian-700 focus:border-solara-500 py-2 text-sm text-white placeholder-zinc-500 outline-none transition"
+                  />
+                  <div id="commentFilterError" class="hidden text-xs text-red-400 font-medium"></div>
+                  <div class="flex justify-end gap-2">
+                    <button type="button" onclick="document.getElementById('commentInput').value=''; document.getElementById('commentFilterError').classList.add('hidden');" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white">
+                      Cancel
+                    </button>
+                    <button type="submit" class="px-4 py-1.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs">
+                      Comment
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Comments List -->
+              <div id="commentsList" class="space-y-3 pt-2"></div>
+            </div>
+          </div>
+
+          <!-- Secondary Column: Recommended Videos Sidebar -->
+          <aside class="space-y-3">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-400 px-1">Recommended Videos</h3>
+            <div id="recommendedVideosList" class="space-y-3"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW 3: CHANNEL PROFILE PAGE (Banner, PFP, Bio, 10 Links, Videos) -->
+      <!-- ================================================================= -->
+      <section id="channelView" class="hidden space-y-6">
+        <button onclick="navigateTo('home')" class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-solara-400 transition">
+          <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </button>
+
+        <div class="bg-obsidian-900 border border-obsidian-800 rounded-3xl overflow-hidden shadow-2xl">
+          <!-- Banner Image -->
+          <div id="channelBannerContainer" class="relative h-36 sm:h-52 md:h-60 w-full bg-gradient-to-r from-obsidian-950 via-amber-950/40 to-obsidian-900 overflow-hidden">
+            <img id="channelBannerImg" class="hidden w-full h-full object-cover" alt="Channel Banner" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-transparent to-transparent"></div>
+          </div>
+
+          <!-- Profile Info Row -->
+          <div class="px-5 sm:px-8 pb-6 -mt-12 sm:-mt-14 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                <div id="channelAvatarContainer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-obsidian-900 bg-solara-500 flex items-center justify-center font-extrabold text-3xl text-obsidian-950 overflow-hidden shadow-xl shrink-0">
+                  C
+                </div>
+                <div class="space-y-1 pb-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h1 id="channelUsernameTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Creator Name</h1>
+                    <span id="channelVerifiedBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-400 text-xs font-bold" title="Verified Creator">
+                      <i class="fa-solid fa-circle-check"></i> Verified
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-3 text-xs sm:text-sm text-zinc-400 font-medium">
+                    <span id="channelSubCountText">0 subscribers</span>
+                    <span>•</span>
+                    <span id="channelVideoCountText">0 videos</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button id="channelEditBtn" onclick="openEditProfileModal()" class="hidden px-4 py-2.5 rounded-full bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-zinc-100 font-bold text-xs sm:text-sm flex items-center gap-2 transition">
+                  <i class="fa-solid fa-pen"></i> Customize Channel
+                </button>
+                <button id="channelSubscribeBtn" onclick="toggleChannelSubscription()" class="px-5 py-2.5 rounded-full solara-btn text-obsidian-950 font-bold text-xs sm:text-sm transition">
+                  Subscribe
+                </button>
+              </div>
+            </div>
+
+            <!-- Bio & Up to 10 Custom Links -->
+            <div class="mt-5 pt-5 border-t border-obsidian-800/80 grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2 space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">About Channel</h3>
+                <p id="channelBioText" class="text-sm text-zinc-300 whitespace-pre-line leading-relaxed">
+                  Welcome to my official Solara Share channel!
+                </p>
+              </div>
+
+              <div id="channelLinksSection" class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Links</h3>
+                <div id="channelLinksGrid" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Channel Videos Filter Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+          <h2 class="text-xl font-extrabold text-white">Channel Videos</h2>
+          <div class="inline-flex bg-obsidian-900 border border-obsidian-800 rounded-xl p-1 text-xs font-semibold self-start">
+            <button data-ch-sort="newest" onclick="setChannelSort('newest')" class="ch-sort-btn px-3.5 py-1.5 rounded-lg bg-obsidian-800 text-solara-400 transition">Newest</button>
+            <button data-ch-sort="popular" onclick="setChannelSort('popular')" class="ch-sort-btn px-3.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Most Popular</button>
+            <button data-ch-sort="oldest" onclick="setChannelSort('oldest')" class="ch-sort-btn px-3.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Oldest</button>
+          </div>
+        </div>
+
+        <!-- Channel Videos Grid -->
+        <div id="channelVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        <div id="channelVideosEmpty" class="hidden py-12 text-center bg-obsidian-900/50 border border-obsidian-800 rounded-2xl">
+          <p class="text-sm text-zinc-400">This channel hasn't uploaded any videos yet.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: AUTHENTICATION (SIGN IN / SIGN UP)                           -->
+  <!-- ===================================================================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+      <button onclick="closeModal('authModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-5">
+        <div class="w-9 h-9 rounded-xl solara-btn flex items-center justify-center text-obsidian-950 font-extrabold">
+          <i class="fa-solid fa-play text-xs ml-0.5"></i>
+        </div>
+        <div>
+          <h2 id="authModalTitle" class="text-xl font-extrabold text-white">Welcome back</h2>
+          <p id="authModalSubtitle" class="text-xs text-zinc-400">Sign in to your Solara Share account</p>
+        </div>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="signupUsernameField" class="hidden">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Creator Username</label>
+          <input id="authUsername" type="text" placeholder="e.g., AlexCreates" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Email Address</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div id="authErrorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs"></div>
+
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl solara-btn text-obsidian-950 font-extrabold text-sm shadow transition">
+          Sign In
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-obsidian-800 text-center text-xs text-zinc-400">
+        <span id="authSwitchText">New to Solara Share?</span>
+        <button onclick="switchAuthMode()" id="authSwitchBtn" class="text-solara-400 hover:underline font-bold ml-1">Create an account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: UPLOAD VIDEO                                                 -->
+  <!-- ===================================================================== -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative my-8">
+      <button onclick="closeModal('uploadModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+        <i class="fa-solid fa-cloud-arrow-up text-solara-400"></i> Upload Video
+      </h2>
+      <p class="text-xs text-zinc-400 mt-1 mb-5">Publish a video to your Solara Share channel.</p>
+
+      <form id="uploadForm" onsubmit="handleVideoUpload(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Video File (.mp4, .webm, .mov) *</label>
+          <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" required onchange="handleVideoFileSelected(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-obsidian-800 file:text-solara-400 bg-obsidian-950 border border-obsidian-700 rounded-xl p-1.5 cursor-pointer" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Video Title *</label>
+          <input id="videoTitleInput" type="text" required maxlength="100" placeholder="Give your video a catchy title" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Description</label>
+          <textarea id="videoDescInput" rows="3" maxlength="2000" placeholder="Tell viewers what this video is about..." class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Custom Thumbnail (Optional — auto-captured if omitted)</label>
+          <input id="thumbnailFileInput" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-obsidian-800 file:text-solara-400 bg-obsidian-950 border border-obsidian-700 rounded-xl p-1.5 cursor-pointer" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Initial Banned Comment Words (Optional, comma-separated)</label>
+          <input id="initialBannedWordsInput" type="text" placeholder="e.g., spam, spoiler" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+
+        <div id="uploadProgressBox" class="hidden space-y-1.5">
+          <div class="flex justify-between text-xs text-zinc-300">
+            <span id="uploadStatusText">Uploading to Supabase Storage...</span>
+            <span id="uploadPercentText" class="text-solara-400 font-bold">15%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-obsidian-950 overflow-hidden">
+            <div id="uploadProgressBar" class="h-full solara-btn transition-all duration-300" style="width: 15%"></div>
+          </div>
+        </div>
+
+        <div id="uploadErrorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs"></div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-300">Cancel</button>
+          <button id="publishVideoBtn" type="submit" class="px-6 py-2.5 rounded-xl solara-btn text-obsidian-950 font-extrabold text-xs sm:text-sm">Publish Video</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: DELETE VIDEO CONFIRMATION                                    -->
+  <!-- ===================================================================== -->
+  <div id="deleteVideoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+        <i class="fa-solid fa-trash text-red-400"></i> Delete Video?
+      </h3>
+      <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        This will permanently remove this video, its likes, and its comments from Solara Share. This action cannot be undone.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('deleteVideoModal')" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-semibold text-zinc-300">Cancel</button>
+        <button id="confirmDeleteBtn" onclick="confirmDeleteVideo()" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs">Yes, Delete Video</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: EDIT CHANNEL PROFILE (PFP, BANNER, BIO, 10 LINKS, VERIFIED) -->
+  <!-- ===================================================================== -->
+  <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative my-8">
+      <button onclick="closeModal('editProfileModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+        <i class="fa-solid fa-user-pen text-solara-400"></i> Customize Channel Profile
+      </h2>
+      <p class="text-xs text-zinc-400 mt-1 mb-5">Update your profile picture, channel banner, bio, and up to 10 custom links.</p>
+
+      <form id="editProfileForm" onsubmit="saveProfileChanges(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Channel Banner Image</label>
+          <div class="relative h-28 rounded-2xl bg-obsidian-950 border border-obsidian-700 overflow-hidden flex items-center justify-center mb-2">
+            <img id="editBannerPreview" class="hidden w-full h-full object-cover" alt="Banner Preview" />
+            <span id="editBannerPlaceholder" class="text-xs text-zinc-500">No custom banner set</span>
+          </div>
+          <input type="file" id="editBannerInput" accept="image/*" onchange="previewProfileImage(event, 'editBannerPreview', 'editBannerPlaceholder')" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-obsidian-800 file:text-solara-400 bg-obsidian-950 border border-obsidian-700 rounded-xl p-1.5 cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-full bg-obsidian-950 border border-obsidian-700 overflow-hidden flex items-center justify-center shrink-0">
+              <img id="editAvatarPreview" class="hidden w-full h-full object-cover" alt="PFP Preview" />
+              <span id="editAvatarPlaceholder" class="text-lg font-bold text-solara-400">U</span>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Profile Picture</label>
+              <label for="editAvatarInput" class="inline-block px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-200 cursor-pointer transition">
+                Choose Image
+              </label>
+              <input type="file" id="editAvatarInput" accept="image/*" class="hidden" onchange="previewProfileImage(event, 'editAvatarPreview', 'editAvatarPlaceholder')" />
+            </div>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Channel Display Name *</label>
+            <input type="text" id="editUsernameInput" required maxlength="40" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Channel Bio</label>
+          <textarea id="editBioInput" rows="3" maxlength="500" placeholder="Share your upload schedule, story, or what your channel is about..." class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+        </div>
+
+        <div id="editVerifiedStatusBox" class="p-3 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <i id="editVerifiedIcon" class="fa-solid fa-circle-check text-zinc-500"></i>
+            <div>
+              <p class="text-xs font-bold text-zinc-200">Verification Badge</p>
+              <p class="text-[11px] text-zinc-400">Granted via <code class="text-zinc-300">is_verified = true</code> in Supabase <code class="text-zinc-300">profiles</code>.</p>
+            </div>
+          </div>
+          <span id="editVerifiedPill" class="px-2.5 py-1 rounded-full bg-obsidian-800 text-[11px] font-bold text-zinc-400">Not Verified</span>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-zinc-300">Custom Profile Links (<span id="linksCountLabel">0</span>/10)</label>
+            <button type="button" id="addCustomLinkBtn" onclick="addCustomLinkRow()" class="px-3 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-solara-400 text-xs font-bold flex items-center gap-1 transition">
+              <i class="fa-solid fa-plus"></i> Add Link
+            </button>
+          </div>
+          <div id="customLinksEditorList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="editProfileErrorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs"></div>
+
+        <div class="flex justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('editProfileModal')" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-300">Cancel</button>
+          <button type="submit" id="saveProfileBtn" class="px-6 py-2.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs sm:text-sm">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 5: DATABASE & STORAGE SQL SETUP GUIDE                           -->
+  <!-- ===================================================================== -->
+  <div id="sqlSetupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl relative my-8">
+      <button onclick="closeModal('sqlSetupModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
+        <i class="fa-solid fa-database text-solara-400"></i> Supabase SQL Schema &amp; Buckets
+      </h2>
+      <p class="text-xs sm:text-sm text-zinc-400 mt-1 mb-4">
+        Paste this into your Supabase <strong class="text-white">SQL Editor</strong> and click <strong class="text-white">Run</strong> to initialize tables, RLS policies, and storage buckets (<code class="text-solara-400">videos</code>, <code class="text-solara-400">thumbnails</code>, <code class="text-solara-400">avatars</code>).
+      </p>
+
+      <div class="relative">
+        <button onclick="copySetupSql()" class="sticky top-2 float-right z-10 px-3.5 py-1.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs shadow">
+          <i class="fa-regular fa-copy mr-1"></i> Copy SQL
+        </button>
+        <pre id="setupSqlCode" class="bg-obsidian-950 border border-obsidian-800 rounded-2xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-80 leading-relaxed select-all">-- 1. Profiles Table
+create table if not exists public.profiles (
+  id uuid references auth.users on delete cascade primary key,
+  username text unique not null,
+  avatar_color text default '#f59e0b',
+  avatar_url text,
+  banner_url text,
+  bio text default '',
+  custom_links jsonb default '[]'::jsonb,
+  is_verified boolean default false,
+  created_at timestamptz default now()
+);
+
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists banner_url text;
+alter table public.profiles add column if not exists bio text default '';
+alter table public.profiles add column if not exists custom_links jsonb default '[]'::jsonb;
+alter table public.profiles add column if not exists is_verified boolean default false;
+
+-- 2. Videos Table
+create table if not exists public.videos (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  title text not null,
+  description text,
+  video_url text not null,
+  thumbnail_url text,
+  banned_words text[] default '{}',
+  views int default 0,
+  created_at timestamptz default now()
+);
+
+-- 3. Likes Table
+create table if not exists public.likes (
+  user_id uuid references public.profiles(id) on delete cascade,
+  video_id uuid references public.videos(id) on delete cascade,
+  primary key (user_id, video_id)
+);
+
+-- 4. Subscriptions Table
+create table if not exists public.subscriptions (
+  subscriber_id uuid references public.profiles(id) on delete cascade,
+  creator_id uuid references public.profiles(id) on delete cascade,
+  primary key (subscriber_id, creator_id)
+);
+
+-- 5. Comments Table
+create table if not exists public.comments (
+  id uuid default gen_random_uuid() primary key,
+  video_id uuid references public.videos(id) on delete cascade not null,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  content text not null,
+  created_at timestamptz default now()
+);
+
+-- 6. Row Level Security Policies
+alter table public.profiles enable row level security;
+alter table public.videos enable row level security;
+alter table public.likes enable row level security;
+alter table public.subscriptions enable row level security;
+alter table public.comments enable row level security;
+
+create policy "Public read profiles" on public.profiles for select using (true);
+create policy "Users insert own profile" on public.profiles for insert with check (auth.uid() = id);
+create policy "Users update own profile" on public.profiles for update using (auth.uid() = id);
+
+create policy "Public read videos" on public.videos for select using (true);
+create policy "Auth users insert videos" on public.videos for insert with check (auth.uid() = user_id);
+create policy "Creators update own videos" on public.videos for update using (auth.uid() = user_id);
+create policy "Anyone can increment views" on public.videos for update using (true);
+create policy "Creators delete own videos" on public.videos for delete using (auth.uid() = user_id);
+
+create policy "Public read likes" on public.likes for select using (true);
+create policy "Auth users manage likes" on public.likes for all using (auth.uid() = user_id);
+
+create policy "Public read subs" on public.subscriptions for select using (true);
+create policy "Auth users manage subs" on public.subscriptions for all using (auth.uid() = subscriber_id);
+
+create policy "Public read comments" on public.comments for select using (true);
+create policy "Auth users insert comments" on public.comments for insert with check (auth.uid() = user_id);
+create policy "Authors or video owners delete comments" on public.comments for delete using (
+  auth.uid() = user_id or exists (
+    select 1 from public.videos v where v.id = video_id and v.user_id = auth.uid()
+  )
+);
+
+-- 7. Storage Buckets
+insert into storage.buckets (id, name, public) values ('videos', 'videos', true) on conflict (id) do nothing;
+insert into storage.buckets (id, name, public) values ('thumbnails', 'thumbnails', true) on conflict (id) do nothing;
+insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true) on conflict (id) do nothing;
+
+create policy "Public read videos bucket" on storage.objects for select using (bucket_id = 'videos');
+create policy "Auth upload videos bucket" on storage.objects for insert with check (bucket_id = 'videos' and auth.role() = 'authenticated');
+create policy "Auth delete videos bucket" on storage.objects for delete using (bucket_id = 'videos' and auth.uid() = owner);
+
+create policy "Public read thumbnails bucket" on storage.objects for select using (bucket_id = 'thumbnails');
+create policy "Auth upload thumbnails bucket" on storage.objects for insert with check (bucket_id = 'thumbnails' and auth.role() = 'authenticated');
+create policy "Auth delete thumbnails bucket" on storage.objects for delete using (bucket_id = 'thumbnails' and auth.uid() = owner);
+
+create policy "Public read avatars bucket" on storage.objects for select using (bucket_id = 'avatars');
+create policy "Auth upload avatars bucket" on storage.objects for insert with check (bucket_id = 'avatars' and auth.role() = 'authenticated');
+create policy "Auth update avatars bucket" on storage.objects for update using (bucket_id = 'avatars' and auth.uid() = owner);
+create policy "Auth delete avatars bucket" on storage.objects for delete using (bucket_id = 'avatars' and auth.uid() = owner);</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 6: COOKIE PREFERENCES                                           -->
+  <!-- ===================================================================== -->
+  <div id="cookieModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-cookie-bite text-solara-400"></i> Cookie Preferences
+        </h3>
+        <button onclick="closeModal('cookieModal')" class="text-zinc-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-400 leading-relaxed">
+        Solara Share uses essential storage/cookies to keep you signed in and remember your player and privacy preferences.
+      </p>
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-white">Essential Cookies</p>
+            <p class="text-zinc-500">Authentication &amp; core functionality</p>
+          </div>
+          <span class="text-solara-400 font-bold">Always Active</span>
+        </div>
+        <label class="p-3 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between cursor-pointer">
+          <div>
+            <p class="font-bold text-white">Preferences &amp; Experience</p>
+            <p class="text-zinc-500">Autoplay &amp; banner dismissal choices</p>
+          </div>
+          <input id="cookiePrefsCheckbox" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="saveCookiePreferences('essential')" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-semibold text-zinc-300">Essential Only</button>
+        <button onclick="saveCookiePreferences('all')" class="px-5 py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM COOKIE BANNER -->
+  <div id="cookieBanner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-obsidian-900/95 backdrop-blur-md border border-obsidian-700 rounded-2xl p-4 shadow-2xl space-y-3">
+    <div class="flex items-start gap-3">
+      <i class="fa-solid fa-cookie-bite text-solara-400 text-xl mt-0.5 shrink-0"></i>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        We use cookies to keep your session active and remember your Solara Share preferences.
+      </p>
+    </div>
+    <div class="flex items-center justify-end gap-2">
+      <button onclick="openModal('cookieModal')" class="px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-300">Customize</button>
+      <button onclick="saveCookiePreferences('all')" class="px-4 py-1.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs">Accept All</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-obsidian-850 border border-solara-500/40 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. SUPABASE CLIENT INITIALIZATION
+    // =========================================================================
+    const SUPABASE_URL = 'https://fbcvmehogomnikiwskrb.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_dNdSbE9b5Knwd8XaHSLVAg__sTkJfmv';
+
+    let supabaseClient = null;
+    try {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    } catch (e) {
+      console.error('Failed to initialize Supabase client:', e);
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      user: null,
+      profile: null,
+      authMode: 'login',
+      currentRoute: 'home',
+      feedSort: 'newest',
+      channelSort: 'newest',
+      viewingChannelProfile: null,
+      viewingChannelVideos: [],
+      allVideos: [],
+      currentVideo: null,
+      userLikes: new Set(),
+      userSubscriptions: new Set(),
+      autoCapturedThumbnailBlob: null,
+      playbackSpeeds: [0.5, 1, 1.25, 1.5, 2],
+      speedIndex: 1,
+      searchQuery: '',
+      hasRecordedViewForCurrentVideo: false
+    };
+
+    // =========================================================================
+    // 3. APP STARTUP & AUTH LISTENER
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      initCookieConsent();
+      initBannerAdState();
+
+      if (!supabaseClient) {
+        updateDbBadge(false, 'Client Error');
+        return;
+      }
+
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session?.user) {
+          state.user = session.user;
+          await ensureUserProfile(session.user);
+          await fetchUserSocialGraph();
+        }
+        updateAuthUI();
+
+        supabaseClient.auth.onAuthStateChange(async (_event, newSession) => {
+          state.user = newSession?.user || null;
+          if (state.user) {
+            await ensureUserProfile(state.user);
+            await fetchUserSocialGraph();
+          } else {
+            state.profile = null;
+            state.userLikes.clear();
+            state.userSubscriptions.clear();
+          }
+          updateAuthUI();
+          if (state.currentRoute !== 'watch' && state.currentRoute !== 'channel') {
+            await loadCurrentFeed();
+          } else if (state.currentRoute === 'watch' && state.currentVideo) {
+            await openWatchView(state.currentVideo.id, true);
+          }
+        });
+
+        await loadCurrentFeed();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        updateDbBadge(false, 'Check SQL Setup');
+        document.getElementById('schemaNoticeBanner').classList.remove('hidden');
+        document.getElementById('feedLoadingGrid').classList.add('hidden');
+        document.getElementById('feedEmptyState').classList.remove('hidden');
+      }
+    });
+
+    // =========================================================================
+    // 4. PROFILE & SOCIAL GRAPH HELPERS
+    // =========================================================================
+    async function ensureUserProfile(user) {
+      if (!user) return;
+      try {
+        const { data: existing, error } = await supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('id', user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (existing) {
+          state.profile = existing;
+          return;
+        }
+
+        const fallbackUsername =
+          user.user_metadata?.username ||
+          (user.email ? user.email.split('@')[0] : 'Creator') + '_' + Math.floor(100 + Math.random() * 900);
+        const colors = ['#f59e0b', '#38bdf8', '#a855f7', '#10b981', '#f43f5e'];
+        const avatarColor = colors[Math.floor(Math.random() * colors.length)];
+
+        const { data: created, error: insertErr } = await supabaseClient
+          .from('profiles')
+          .insert({
+            id: user.id,
+            username: fallbackUsername,
+            avatar_color: avatarColor
+          })
+          .select()
+          .single();
+
+        if (!insertErr && created) {
+          state.profile = created;
+        }
+      } catch (err) {
+        console.warn('Profile sync warning:', err.message);
+      }
+    }
+
+    async function fetchUserSocialGraph() {
+      if (!state.user) return;
+      try {
+        const [likesRes, subsRes] = await Promise.all([
+          supabaseClient.from('likes').select('video_id').eq('user_id', state.user.id),
+          supabaseClient
+            .from('subscriptions')
+            .select('creator_id, profiles:creator_id (id, username, avatar_color, avatar_url, is_verified)')
+            .eq('subscriber_id', state.user.id)
+        ]);
+
+        state.userLikes = new Set((likesRes.data || []).map(r => r.video_id));
+        const subRows = subsRes.data || [];
+        state.userSubscriptions = new Set(subRows.map(r => r.creator_id));
+        renderSidebarSubscriptions(subRows);
+      } catch (err) {
+        console.warn('Social graph warning:', err.message);
+      }
+    }
+
+    function updateAuthUI() {
+      const signInBtn = document.getElementById('signInBtn');
+      const userMenu = document.getElementById('userMenu');
+      const commentAvatar = document.getElementById('commentCurrentUserAvatar');
+
+      if (state.user) {
+        signInBtn.classList.add('hidden');
+        userMenu.classList.remove('hidden');
+
+        const username = state.profile?.username || state.user.email?.split('@')[0] || 'Creator';
+        const color = state.profile?.avatar_color || '#f59e0b';
+        const initial = username.charAt(0).toUpperCase();
+
+        const navAvatar = document.getElementById('navUserAvatar');
+        if (state.profile?.avatar_url) {
+          navAvatar.innerHTML = `<img src="${escapeHtml(state.profile.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(username)}" />`;
+          navAvatar.style.backgroundColor = 'transparent';
+        } else {
+          navAvatar.textContent = initial;
+          navAvatar.style.backgroundColor = color;
+        }
+
+        document.getElementById('navUsernameText').textContent = username;
+        document.getElementById('dropdownUsername').innerHTML = `${escapeHtml(username)} ${renderVerifiedIcon(state.profile?.is_verified)}`;
+        document.getElementById('dropdownEmail').textContent = state.user.email || '';
+
+        if (state.profile?.avatar_url) {
+          commentAvatar.innerHTML = `<img src="${escapeHtml(state.profile.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(username)}" />`;
+          commentAvatar.style.backgroundColor = 'transparent';
+        } else {
+          commentAvatar.textContent = initial;
+          commentAvatar.style.backgroundColor = color;
+          commentAvatar.classList.remove('text-zinc-400');
+          commentAvatar.classList.add('text-obsidian-950');
+        }
+      } else {
+        signInBtn.classList.remove('hidden');
+        userMenu.classList.add('hidden');
+        document.getElementById('sidebarSubsContainer').classList.add('hidden');
+
+        commentAvatar.textContent = '?';
+        commentAvatar.style.backgroundColor = '#1e1e28';
+        commentAvatar.classList.add('text-zinc-400');
+        commentAvatar.classList.remove('text-obsidian-950');
+      }
+    }
+
+    function renderSidebarSubscriptions(subsRows) {
+      const container = document.getElementById('sidebarSubsContainer');
+      const list = document.getElementById('sidebarSubsList');
+      if (!subsRows || subsRows.length === 0) {
+        container.classList.add('hidden');
+        return;
+      }
+      container.classList.remove('hidden');
+      list.innerHTML = subsRows.map(row => {
+        const creator = row.profiles;
+        if (!creator) return '';
+        const avatarContent = creator.avatar_url
+          ? `<img src="${escapeHtml(creator.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(creator.username)}" />`
+          : escapeHtml((creator.username || 'C').charAt(0).toUpperCase());
+        return `
+          <button onclick="openChannelView('${creator.id}')" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs text-zinc-300 hover:bg-obsidian-900 transition">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] text-obsidian-950 shrink-0 overflow-hidden" style="background-color: ${creator.avatar_color || '#f59e0b'}">
+              ${avatarContent}
+            </span>
+            <span class="truncate flex-1 text-left">${escapeHtml(creator.username || 'Creator')}</span>
+            ${renderVerifiedIcon(creator.is_verified)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, SORTING & FEED LOADING
+    // =========================================================================
+    function navigateTo(route) {
+      if (['subscriptions', 'studio', 'liked'].includes(route) && !state.user) {
+        showToast('Please sign in to access this section.');
+        openAuthModal('login');
+        return;
+      }
+
+      state.currentRoute = route;
+      closeMobileSidebar();
+
+      if (route !== 'watch') {
+        const player = document.getElementById('mainVideoPlayer');
+        if (player) player.pause();
+        document.getElementById('watchView').classList.add('hidden');
+      }
+
+      if (route !== 'channel') {
+        document.getElementById('channelView').classList.add('hidden');
+      }
+
+      if (!['watch', 'channel'].includes(route)) {
+        document.getElementById('feedView').classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isMatch = btn.dataset.nav === route;
+        btn.className = isMatch
+          ? 'nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-obsidian-850 text-solara-400 transition'
+          : 'nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition';
+      });
+
+      if (!['watch', 'channel'].includes(route)) {
+        loadCurrentFeed();
+      }
+    }
+
+    function setFeedSort(sortMode) {
+      state.feedSort = sortMode;
+      document.querySelectorAll('.feed-sort-btn').forEach(btn => {
+        const active = btn.dataset.sort === sortMode;
+        btn.className = active
+          ? 'feed-sort-btn px-3 py-1 rounded-lg bg-obsidian-800 text-solara-400 transition'
+          : 'feed-sort-btn px-3 py-1 rounded-lg text-zinc-400 hover:text-white transition';
+      });
+      loadCurrentFeed();
+    }
+
+    function sortVideosList(videos, sortMode) {
+      const copy = [...(videos || [])];
+      if (sortMode === 'popular') {
+        return copy.sort((a, b) => (b.views || 0) - (a.views || 0));
+      }
+      if (sortMode === 'oldest') {
+        return copy.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      }
+      return copy.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+
+    async function loadCurrentFeed() {
+      const loadingGrid = document.getElementById('feedLoadingGrid');
+      const videosGrid = document.getElementById('videosGrid');
+      const emptyState = document.getElementById('feedEmptyState');
+      const heading = document.getElementById('feedHeading');
+      const subheading = document.getElementById('feedSubheading');
+
+      loadingGrid.classList.remove('hidden');
+      videosGrid.classList.add('hidden');
+      emptyState.classList.add('hidden');
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('videos')
+          .select(`
+            *,
+            profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
+            likes (user_id)
+          `)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          updateDbBadge(false, 'SQL Setup Needed');
+          document.getElementById('schemaNoticeBanner').classList.remove('hidden');
+          loadingGrid.classList.add('hidden');
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        updateDbBadge(true, 'Connected');
+        document.getElementById('schemaNoticeBanner').classList.add('hidden');
+        state.allVideos = data || [];
+
+        let filtered = [...state.allVideos];
+
+        if (state.currentRoute === 'subscriptions') {
+          heading.textContent = 'Subscriptions';
+          subheading.textContent = 'Videos from creators you follow';
+          filtered = filtered.filter(v => state.userSubscriptions.has(v.user_id));
+        } else if (state.currentRoute === 'studio') {
+          heading.textContent = 'My Channel / Studio';
+          subheading.textContent = 'Videos uploaded by your account';
+          filtered = filtered.filter(v => state.user && v.user_id === state.user.id);
+        } else if (state.currentRoute === 'liked') {
+          heading.textContent = 'Liked Videos';
+          subheading.textContent = 'Videos you have liked';
+          filtered = filtered.filter(v => state.userLikes.has(v.id));
+        } else {
+          heading.textContent = 'Recommended Videos';
+          subheading.textContent = 'Fresh uploads from creators across Solara Share';
+        }
+
+        if (state.searchQuery) {
+          const q = state.searchQuery.toLowerCase();
+          filtered = filtered.filter(v =>
+            (v.title && v.title.toLowerCase().includes(q)) ||
+            (v.description && v.description.toLowerCase().includes(q)) ||
+            (v.profiles?.username && v.profiles.username.toLowerCase().includes(q))
+          );
+        }
+
+        filtered = sortVideosList(filtered, state.feedSort);
+
+        loadingGrid.classList.add('hidden');
+
+        if (filtered.length === 0) {
+          emptyState.classList.remove('hidden');
+          document.getElementById('emptyStateTitle').textContent = state.searchQuery ? 'No matching videos' : 'No videos here yet';
+          document.getElementById('emptyStateDesc').textContent = state.searchQuery
+            ? `No videos matched "${state.searchQuery}".`
+            : 'Upload a video or follow creators to see videos here.';
+          return;
+        }
+
+        videosGrid.classList.remove('hidden');
+        videosGrid.innerHTML = filtered.map(v => renderVideoCard(v)).join('');
+      } catch (err) {
+        console.error('Feed error:', err);
+        loadingGrid.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+      }
+    }
+
+    function renderVideoCard(video) {
+      const creatorName = video.profiles?.username || 'Solara Creator';
+      const avatarColor = video.profiles?.avatar_color || '#f59e0b';
+      const avatarUrl = video.profiles?.avatar_url;
+      const isVerified = video.profiles?.is_verified;
+      const initial = creatorName.charAt(0).toUpperCase();
+      const views = formatCount(video.views || 0);
+      const timeAgo = formatTimeAgo(video.created_at);
+      const isOwner = state.user && state.user.id === video.user_id;
+
+      const avatarInner = avatarUrl
+        ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(creatorName)}" class="w-full h-full object-cover" />`
+        : escapeHtml(initial);
+
+      const thumbHtml = video.thumbnail_url
+        ? `<img src="${escapeHtml(video.thumbnail_url)}" alt="${escapeHtml(video.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.onerror=null;this.src='https://placehold.co/640x360/16161c/f59e0b?text=Solara+Video';" />`
+        : `<div class="w-full h-full bg-gradient-to-br from-obsidian-850 to-obsidian-900 flex flex-col items-center justify-center text-solara-400">
+             <i class="fa-solid fa-play-circle text-4xl opacity-80 group-hover:scale-110 transition"></i>
+           </div>`;
+
+      return `
+        <article class="group cursor-pointer flex flex-col" onclick="openWatchView('${video.id}')">
+          <div class="relative aspect-video rounded-2xl overflow-hidden bg-obsidian-900 border border-obsidian-800/90 group-hover:border-solara-500/50 transition shadow-md">
+            ${thumbHtml}
+            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end justify-between p-3">
+              <span class="px-2.5 py-1 rounded-lg bg-black/80 text-white text-[11px] font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-play text-solara-400"></i> Watch Now
+              </span>
+              ${isOwner ? `<span class="px-2 py-0.5 rounded bg-solara-500 text-obsidian-950 text-[10px] font-bold">Your Video</span>` : ''}
+            </div>
+          </div>
+
+          <div class="flex gap-3 pt-3 px-0.5">
+            <div onclick="event.stopPropagation(); openChannelView('${video.user_id}')" title="View ${escapeHtml(creatorName)}'s Channel" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-obsidian-950 shrink-0 mt-0.5 overflow-hidden hover:ring-2 hover:ring-solara-400 transition" style="background-color: ${avatarColor}">
+              ${avatarInner}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm font-bold text-zinc-100 group-hover:text-solara-400 transition line-clamp-2 leading-snug">
+                ${escapeHtml(video.title)}
+              </h3>
+              <p onclick="event.stopPropagation(); openChannelView('${video.user_id}')" class="text-xs text-zinc-400 hover:text-zinc-300 mt-1 truncate flex items-center gap-1">
+                <span>${escapeHtml(creatorName)}</span>
+                ${renderVerifiedIcon(isVerified)}
+              </p>
+              <p class="text-xs text-zinc-500 mt-0.5">${views} views • ${timeAgo}</p>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 6. WATCH VIDEO VIEW, PLAYER CONTROLS & COMMENTS
+    // =========================================================================
+    async function openWatchView(videoId, skipViewRecord = false) {
+      state.currentRoute = 'watch';
+      state.hasRecordedViewForCurrentVideo = skipViewRecord;
+      closeMobileSidebar();
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('channelView').classList.add('hidden');
+      document.getElementById('watchView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        const { data: video, error } = await supabaseClient
+          .from('videos')
+          .select(`
+            *,
+            profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
+            likes (user_id)
+          `)
+          .eq('id', videoId)
+          .single();
+
+        if (error || !video) {
+          showToast('Video not found.');
+          navigateTo('home');
+          return;
+        }
+
+        state.currentVideo = video;
+
+        const player = document.getElementById('mainVideoPlayer');
+        player.src = video.video_url;
+        player.playbackRate = state.playbackSpeeds[state.speedIndex];
+
+        document.getElementById('watchVideoTitle').textContent = video.title;
+        document.getElementById('watchViewsText').textContent = `${formatCount(video.views || 0)} views`;
+        document.getElementById('watchDateText').textContent = formatTimeAgo(video.created_at);
+        document.getElementById('watchDescriptionText').textContent = video.description || 'No description provided.';
+
+        const creatorName = video.profiles?.username || 'Solara Creator';
+        const avatarColor = video.profiles?.avatar_color || '#f59e0b';
+        const avatarEl = document.getElementById('watchCreatorAvatar');
+        if (video.profiles?.avatar_url) {
+          avatarEl.innerHTML = `<img src="${escapeHtml(video.profiles.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(creatorName)}" />`;
+          avatarEl.style.backgroundColor = 'transparent';
+        } else {
+          avatarEl.textContent = creatorName.charAt(0).toUpperCase();
+          avatarEl.style.backgroundColor = avatarColor;
+        }
+        document.getElementById('watchCreatorName').innerHTML = `<span>${escapeHtml(creatorName)}</span> ${renderVerifiedIcon(video.profiles?.is_verified)}`;
+
+        const { count: subCount } = await supabaseClient
+          .from('subscriptions')
+          .select('*', { count: 'exact', head: true })
+          .eq('creator_id', video.user_id);
+        const sCount = subCount || 0;
+        document.getElementById('watchSubscriberCount').textContent = `${sCount} ${sCount === 1 ? 'subscriber' : 'subscribers'}`;
+
+        const subBtn = document.getElementById('subscribeBtn');
+        if (state.user && state.user.id === video.user_id) {
+          subBtn.classList.add('hidden');
+        } else {
+          subBtn.classList.remove('hidden');
+          updateWatchSubscribeUI(video.user_id);
+        }
+
+        updateLikeUI(video);
+
+        const isOwner = state.user && state.user.id === video.user_id;
+        const creatorPanel = document.getElementById('creatorControlsPanel');
+        if (isOwner) {
+          creatorPanel.classList.remove('hidden');
+          renderBannedWordsChips(video.banned_words || []);
+        } else {
+          creatorPanel.classList.add('hidden');
+        }
+
+        await Promise.all([
+          loadComments(video.id),
+          loadRecommendedVideos(video.id)
+        ]);
+      } catch (err) {
+        console.error('Watch error:', err);
+      }
+    }
+
+    async function recordVideoViewOnce() {
+      if (state.hasRecordedViewForCurrentVideo || !state.currentVideo) return;
+      state.hasRecordedViewForCurrentVideo = true;
+      const nextViews = (state.currentVideo.views || 0) + 1;
+      state.currentVideo.views = nextViews;
+      document.getElementById('watchViewsText').textContent = `${formatCount(nextViews)} views`;
+      await supabaseClient.from('videos').update({ views: nextViews }).eq('id', state.currentVideo.id);
+    }
+
+    function handleVideoEnded() {
+      const autoplayEnabled = document.getElementById('autoplayNextToggle')?.checked;
+      if (!autoplayEnabled || !state.currentVideo) return;
+      const nextVideo = state.allVideos.find(v => v.id !== state.currentVideo.id);
+      if (nextVideo) {
+        openWatchView(nextVideo.id);
+      }
+    }
+
+    function cyclePlaybackSpeed() {
+      state.speedIndex = (state.speedIndex + 1) % state.playbackSpeeds.length;
+      const speed = state.playbackSpeeds[state.speedIndex];
+      const player = document.getElementById('mainVideoPlayer');
+      if (player) player.playbackRate = speed;
+      document.getElementById('playbackSpeedLabel').textContent = `${speed}x`;
+    }
+
+    function toggleTheaterMode() {
+      const watchView = document.getElementById('watchView');
+      const grid = watchView.querySelector('.grid');
+      grid.classList.toggle('xl:grid-cols-3');
+      grid.classList.toggle('xl:grid-cols-1');
+    }
+
+    async function togglePlayerFullscreen() {
+      const container = document.getElementById('playerContainer');
+      const player = document.getElementById('mainVideoPlayer');
+      try {
+        if (!document.fullscreenElement) {
+          if (container.requestFullscreen) {
+            await container.requestFullscreen();
+          } else if (player.webkitEnterFullscreen) {
+            player.webkitEnterFullscreen();
+          }
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (err) {
+        console.warn('Fullscreen toggle issue:', err);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (state.currentRoute !== 'watch') return;
+      const activeTag = document.activeElement?.tagName;
+      if (['INPUT', 'TEXTAREA'].includes(activeTag)) return;
+      if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        togglePlayerFullscreen();
+      }
+    });
+
+    function updateLikeUI(video) {
+      const likesArr = Array.isArray(video.likes) ? video.likes : [];
+      const isLiked = state.user ? likesArr.some(l => l.user_id === state.user.id) || state.userLikes.has(video.id) : false;
+      const icon = document.getElementById('likeVideoIcon');
+      const btn = document.getElementById('likeVideoBtn');
+      document.getElementById('likeVideoCount').textContent = formatCount(likesArr.length);
+
+      if (isLiked) {
+        icon.className = 'fa-solid fa-thumbs-up text-solara-400';
+        btn.classList.add('border-solara-500/40');
+      } else {
+        icon.className = 'fa-regular fa-thumbs-up';
+        btn.classList.remove('border-solara-500/40');
+      }
+    }
+
+    async function toggleLikeVideo() {
+      if (!state.user) {
+        showToast('Sign in to like videos.');
+        openAuthModal('login');
+        return;
+      }
+      if (!state.currentVideo) return;
+
+      const vidId = state.currentVideo.id;
+      const likesArr = Array.isArray(state.currentVideo.likes) ? [...state.currentVideo.likes] : [];
+      const alreadyLiked = likesArr.some(l => l.user_id === state.user.id) || state.userLikes.has(vidId);
+
+      if (alreadyLiked) {
+        state.userLikes.delete(vidId);
+        state.currentVideo.likes = likesArr.filter(l => l.user_id !== state.user.id);
+        updateLikeUI(state.currentVideo);
+        await supabaseClient.from('likes').delete().match({ user_id: state.user.id, video_id: vidId });
+      } else {
+        state.userLikes.add(vidId);
+        state.currentVideo.likes = [...likesArr, { user_id: state.user.id }];
+        updateLikeUI(state.currentVideo);
+        await supabaseClient.from('likes').insert({ user_id: state.user.id, video_id: vidId });
+      }
+    }
+
+    function updateWatchSubscribeUI(creatorId) {
+      const btn = document.getElementById('subscribeBtn');
+      const isSub = state.userSubscriptions.has(creatorId);
+      if (isSub) {
+        btn.textContent = 'Subscribed ✓';
+        btn.className = 'ml-2 px-4 py-2 rounded-full font-bold text-xs sm:text-sm bg-obsidian-800 text-solara-400 border border-solara-500/40 hover:bg-obsidian-700 transition';
+      } else {
+        btn.textContent = 'Subscribe';
+        btn.className = 'ml-2 px-4 py-2 rounded-full font-bold text-xs sm:text-sm bg-white text-obsidian-950 hover:bg-zinc-200 transition';
+      }
+    }
+
+    async function toggleSubscription() {
+      if (!state.user) {
+        showToast('Sign in to subscribe to creators.');
+        openAuthModal('login');
+        return;
+      }
+      if (!state.currentVideo) return;
+      const creatorId = state.currentVideo.user_id;
+      if (creatorId === state.user.id) return;
+
+      const isSub = state.userSubscriptions.has(creatorId);
+      if (isSub) {
+        state.userSubscriptions.delete(creatorId);
+        updateWatchSubscribeUI(creatorId);
+        await supabaseClient.from('subscriptions').delete().match({ subscriber_id: state.user.id, creator_id: creatorId });
+        showToast('Unsubscribed.');
+      } else {
+        state.userSubscriptions.add(creatorId);
+        updateWatchSubscribeUI(creatorId);
+        await supabaseClient.from('subscriptions').insert({ subscriber_id: state.user.id, creator_id: creatorId });
+        showToast('Subscribed!');
+      }
+
+      const { count } = await supabaseClient
+        .from('subscriptions')
+        .select('*', { count: 'exact', head: true })
+        .eq('creator_id', creatorId);
+      const sCount = count || 0;
+      document.getElementById('watchSubscriberCount').textContent = `${sCount} ${sCount === 1 ? 'subscriber' : 'subscribers'}`;
+      await fetchUserSocialGraph();
+    }
+
+    async function loadRecommendedVideos(excludeVideoId) {
+      const list = document.getElementById('recommendedVideosList');
+      const candidates = state.allVideos.filter(v => v.id !== excludeVideoId).slice(0, 10);
+
+      if (candidates.length === 0) {
+        list.innerHTML = `<p class="text-xs text-zinc-500 px-1">No other videos available yet.</p>`;
+        return;
+      }
+
+      list.innerHTML = candidates.map(v => {
+        const creator = v.profiles?.username || 'Solara Creator';
+        const thumb = v.thumbnail_url
+          ? `<img src="${escapeHtml(v.thumbnail_url)}" class="w-full h-full object-cover" alt="${escapeHtml(v.title)}" onerror="this.onerror=null;this.src='https://placehold.co/320x180/16161c/f59e0b?text=Video';" />`
+          : `<div class="w-full h-full bg-obsidian-850 flex items-center justify-center text-solara-400"><i class="fa-solid fa-play"></i></div>`;
+
+        return `
+          <div onclick="openWatchView('${v.id}')" class="flex gap-2.5 p-2 rounded-2xl bg-obsidian-900/60 hover:bg-obsidian-900 border border-transparent hover:border-obsidian-800 cursor-pointer transition">
+            <div class="w-36 aspect-video rounded-xl overflow-hidden bg-obsidian-950 shrink-0">
+              ${thumb}
+            </div>
+            <div class="min-w-0 flex-1 py-0.5">
+              <h4 class="text-xs font-bold text-zinc-100 line-clamp-2 leading-snug">${escapeHtml(v.title)}</h4>
+              <p class="text-[11px] text-zinc-400 mt-1 truncate flex items-center gap-1">${escapeHtml(creator)} ${renderVerifiedIcon(v.profiles?.is_verified)}</p>
+              <p class="text-[11px] text-zinc-500 mt-0.5">${formatCount(v.views || 0)} views</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. COMMENTS & BANNED WORDS FILTERING
+    // =========================================================================
+    async function loadComments(videoId) {
+      const listEl = document.getElementById('commentsList');
+      const countBadge = document.getElementById('commentCountBadge');
+
+      const { data: comments, error } = await supabaseClient
+        .from('comments')
+        .select(`
+          *,
+          profiles:user_id (id, username, avatar_color, avatar_url, is_verified)
+        `)
+        .eq('video_id', videoId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500">Could not load comments.</p>`;
+        return;
+      }
+
+      const rows = comments || [];
+      countBadge.textContent = `(${rows.length})`;
+
+      if (rows.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500 py-3">No comments yet. Start the conversation!</p>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(c => {
+        const authorName = c.profiles?.username || 'Viewer';
+        const color = c.profiles?.avatar_color || '#38bdf8';
+        const avatarContent = c.profiles?.avatar_url
+          ? `<img src="${escapeHtml(c.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(authorName)}" />`
+          : escapeHtml(authorName.charAt(0).toUpperCase());
+        const canDelete = state.user && (state.user.id === c.user_id || state.user.id === state.currentVideo?.user_id);
+
+        return `
+          <div class="flex items-start justify-between gap-3 bg-obsidian-900/60 border border-obsidian-800/80 rounded-2xl p-3.5">
+            <div class="flex items-start gap-3 min-w-0">
+              <div onclick="openChannelView('${c.user_id}')" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-obsidian-950 shrink-0 overflow-hidden cursor-pointer" style="background-color: ${color}">
+                ${avatarContent}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span onclick="openChannelView('${c.user_id}')" class="text-xs font-bold text-zinc-200 hover:text-solara-400 cursor-pointer flex items-center gap-1">${escapeHtml(authorName)} ${renderVerifiedIcon(c.profiles?.is_verified)}</span>
+                  <span class="text-[11px] text-zinc-500">${formatTimeAgo(c.created_at)}</span>
+                </div>
+                <p class="text-sm text-zinc-300 mt-1 break-words">${escapeHtml(c.content)}</p>
+              </div>
+            </div>
+            ${canDelete ? `
+              <button onclick="deleteComment('${c.id}')" title="Delete Comment" class="text-zinc-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-obsidian-800 transition shrink-0">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitComment(e) {
+      e.preventDefault();
+      if (!state.user) {
+        showToast('Please sign in to post a comment.');
+        openAuthModal('login');
+        return;
+      }
+      if (!state.currentVideo) return;
+
+      const input = document.getElementById('commentInput');
+      const errEl = document.getElementById('commentFilterError');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const banned = Array.isArray(state.currentVideo.banned_words) ? state.currentVideo.banned_words : [];
+      const lowerText = text.toLowerCase();
+      const matchedWord = banned.find(w => w && lowerText.includes(String(w).toLowerCase()));
+
+      if (matchedWord) {
+        errEl.textContent = `Your comment contains a word blocked by this creator ("${matchedWord}").`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const { error } = await supabaseClient.from('comments').insert({
+        video_id: state.currentVideo.id,
+        user_id: state.user.id,
+        content: text
+      });
+
+      if (error) {
+        showToast('Failed to post comment.');
+        return;
+      }
+
+      input.value = '';
+      await loadComments(state.currentVideo.id);
+    }
+
+    async function deleteComment(commentId) {
+      const { error } = await supabaseClient.from('comments').delete().eq('id', commentId);
+      if (!error && state.currentVideo) {
+        await loadComments(state.currentVideo.id);
+        showToast('Comment removed.');
+      }
+    }
+
+    function renderBannedWordsChips(words) {
+      const container = document.getElementById('bannedWordsChips');
+      if (!words || words.length === 0) {
+        container.innerHTML = `<span class="text-xs text-zinc-500">No banned words set for this video.</span>`;
+        return;
+      }
+      container.innerHTML = words.map(w => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-obsidian-950 border border-obsidian-700 text-xs text-zinc-200">
+          ${escapeHtml(w)}
+          <button onclick="removeBannedWord('${escapeHtml(w)}')" class="text-zinc-500 hover:text-red-400">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </span>
+      `).join('');
+    }
+
+    async function addBannedWord() {
+      if (!state.currentVideo || !state.user || state.currentVideo.user_id !== state.user.id) return;
+      const input = document.getElementById('bannedWordInput');
+      const word = input.value.trim();
+      if (!word) return;
+
+      const current = Array.isArray(state.currentVideo.banned_words) ? [...state.currentVideo.banned_words] : [];
+      if (!current.some(x => x.toLowerCase() === word.toLowerCase())) {
+        current.push(word);
+        const { error } = await supabaseClient
+          .from('videos')
+          .update({ banned_words: current })
+          .eq('id', state.currentVideo.id);
+        if (!error) {
+          state.currentVideo.banned_words = current;
+          renderBannedWordsChips(current);
+          input.value = '';
+          showToast('Banned word added.');
+        }
+      }
+    }
+
+    async function removeBannedWord(wordToRemove) {
+      if (!state.currentVideo || !state.user || state.currentVideo.user_id !== state.user.id) return;
+      const updated = (state.currentVideo.banned_words || []).filter(w => w !== wordToRemove);
+      const { error } = await supabaseClient
+        .from('videos')
+        .update({ banned_words: updated })
+        .eq('id', state.currentVideo.id);
+      if (!error) {
+        state.currentVideo.banned_words = updated;
+        renderBannedWordsChips(updated);
+        showToast('Banned word removed.');
+      }
+    }
+
+    // =========================================================================
+    // 8. VIDEO UPLOAD & DELETE
+    // =========================================================================
+    function openUploadModal() {
+      if (!state.user) {
+        showToast('Please sign in to upload videos.');
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('uploadForm').reset();
+      document.getElementById('uploadProgressBox').classList.add('hidden');
+      document.getElementById('uploadErrorBox').classList.add('hidden');
+      state.autoCapturedThumbnailBlob = null;
+      openModal('uploadModal');
+    }
+
+    function handleVideoFileSelected(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      state.autoCapturedThumbnailBlob = null;
+
+      const tempVideo = document.createElement('video');
+      tempVideo.preload = 'metadata';
+      tempVideo.muted = true;
+      tempVideo.src = URL.createObjectURL(file);
+      tempVideo.onloadeddata = () => {
+        tempVideo.currentTime = Math.min(1, (tempVideo.duration || 2) / 4);
+      };
+      tempVideo.onseeked = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = tempVideo.videoWidth || 640;
+          canvas.height = tempVideo.videoHeight || 360;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => {
+            if (blob) state.autoCapturedThumbnailBlob = blob;
+          }, 'image/jpeg', 0.82);
+        } catch (_err) {}
+        URL.revokeObjectURL(tempVideo.src);
+      };
+    }
+
+    async function handleVideoUpload(e) {
+      e.preventDefault();
+      if (!state.user) return;
+
+      await ensureUserProfile(state.user);
+
+      const videoFile = document.getElementById('videoFileInput').files[0];
+      const title = document.getElementById('videoTitleInput').value.trim();
+      const description = document.getElementById('videoDescInput').value.trim();
+      const customThumbFile = document.getElementById('thumbnailFileInput').files[0];
+      const bannedRaw = document.getElementById('initialBannedWordsInput').value.trim();
+
+      const progressBox = document.getElementById('uploadProgressBox');
+      const progressBar = document.getElementById('uploadProgressBar');
+      const progressText = document.getElementById('uploadStatusText');
+      const percentText = document.getElementById('uploadPercentText');
+      const errBox = document.getElementById('uploadErrorBox');
+      const publishBtn = document.getElementById('publishVideoBtn');
+
+      if (!videoFile || !title) return;
+
+      errBox.classList.add('hidden');
+      progressBox.classList.remove('hidden');
+      publishBtn.disabled = true;
+
+      const setProg = (pct, label) => {
+        progressBar.style.width = `${pct}%`;
+        percentText.textContent = `${pct}%`;
+        progressText.textContent = label;
+      };
+
+      try {
+        setProg(20, 'Uploading video file...');
+        const ext = videoFile.name.split('.').pop() || 'mp4';
+        const videoPath = `${state.user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+        const { error: vidUpErr } = await supabaseClient.storage
+          .from('videos')
+          .upload(videoPath, videoFile, { cacheControl: '3600', upsert: false });
+        if (vidUpErr) throw vidUpErr;
+
+        const videoUrl = supabaseClient.storage.from('videos').getPublicUrl(videoPath).data.publicUrl;
+
+        setProg(60, 'Uploading thumbnail...');
+        let thumbnailUrl = null;
+        const thumbToUpload = customThumbFile || state.autoCapturedThumbnailBlob;
+        if (thumbToUpload) {
+          const thumbExt = customThumbFile ? (customThumbFile.name.split('.').pop() || 'jpg') : 'jpg';
+          const thumbPath = `${state.user.id}/${Date.now()}_thumb.${thumbExt}`;
+          const { error: thumbErr } = await supabaseClient.storage
+            .from('thumbnails')
+            .upload(thumbPath, thumbToUpload, { cacheControl: '3600', upsert: true });
+          if (!thumbErr) {
+            thumbnailUrl = supabaseClient.storage.from('thumbnails').getPublicUrl(thumbPath).data.publicUrl;
+          }
+        }
+
+        setProg(85, 'Saving video details...');
+        const bannedWords = bannedRaw
+          ? bannedRaw.split(',').map(s => s.trim()).filter(Boolean)
+          : [];
+
+        const { error: insertErr } = await supabaseClient.from('videos').insert({
+          user_id: state.user.id,
+          title,
+          description,
+          video_url: videoUrl,
+          thumbnail_url: thumbnailUrl,
+          banned_words: bannedWords
+        });
+        if (insertErr) throw insertErr;
+
+        setProg(100, 'Published!');
+        closeModal('uploadModal');
+        showToast('Video uploaded to Solara Share!');
+        navigateTo('home');
+      } catch (err) {
+        console.error('Upload failed:', err);
+        errBox.textContent = `Upload failed: ${err.message}. Make sure you ran the Setup SQL script in Supabase.`;
+        errBox.classList.remove('hidden');
+      } finally {
+        publishBtn.disabled = false;
+      }
+    }
+
+    function openDeleteVideoModal() {
+      openModal('deleteVideoModal');
+    }
+
+    async function confirmDeleteVideo() {
+      if (!state.currentVideo || !state.user || state.currentVideo.user_id !== state.user.id) return;
+      const btn = document.getElementById('confirmDeleteBtn');
+      btn.disabled = true;
+      btn.textContent = 'Deleting...';
+
+      try {
+        const { error } = await supabaseClient.from('videos').delete().eq('id', state.currentVideo.id);
+        if (error) throw error;
+        closeModal('deleteVideoModal');
+        showToast('Video deleted.');
+        navigateTo('home');
+      } catch (err) {
+        showToast(`Could not delete video: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Yes, Delete Video';
+      }
+    }
+
+    // =========================================================================
+    // 9. CHANNEL PROFILE VIEW & PROFILE CUSTOMIZATION (PFP, BANNER, 10 LINKS)
+    // =========================================================================
+    async function openChannelView(creatorId) {
+      if (!creatorId) return;
+      state.currentRoute = 'channel';
+      closeMobileSidebar();
+
+      const player = document.getElementById('mainVideoPlayer');
+      if (player) player.pause();
+
+      document.getElementById('feedView').classList.add('hidden');
+      document.getElementById('watchView').classList.add('hidden');
+      document.getElementById('channelView').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      try {
+        const [profileRes, videosRes, subsRes] = await Promise.all([
+          supabaseClient.from('profiles').select('*').eq('id', creatorId).single(),
+          supabaseClient
+            .from('videos')
+            .select('*, profiles:user_id (id, username, avatar_color, avatar_url, is_verified), likes (user_id)')
+            .eq('user_id', creatorId)
+            .order('created_at', { ascending: false }),
+          supabaseClient.from('subscriptions').select('*', { count: 'exact', head: true }).eq('creator_id', creatorId)
+        ]);
+
+        if (profileRes.error || !profileRes.data) {
+          showToast('Channel not found.');
+          navigateTo('home');
+          return;
+        }
+
+        const profile = profileRes.data;
+        state.viewingChannelProfile = profile;
+        state.viewingChannelVideos = videosRes.data || [];
+
+        const bannerImg = document.getElementById('channelBannerImg');
+        if (profile.banner_url) {
+          bannerImg.src = profile.banner_url;
+          bannerImg.classList.remove('hidden');
+        } else {
+          bannerImg.classList.add('hidden');
+        }
+
+        const avatarContainer = document.getElementById('channelAvatarContainer');
+        if (profile.avatar_url) {
+          avatarContainer.innerHTML = `<img src="${escapeHtml(profile.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(profile.username)}" />`;
+          avatarContainer.style.backgroundColor = 'transparent';
+        } else {
+          avatarContainer.textContent = (profile.username || 'C').charAt(0).toUpperCase();
+          avatarContainer.style.backgroundColor = profile.avatar_color || '#f59e0b';
+        }
+
+        document.getElementById('channelUsernameTitle').textContent = profile.username || 'Solara Creator';
+        document.getElementById('channelVerifiedBadge').classList.toggle('hidden', !profile.is_verified);
+
+        const subCount = subsRes.count || 0;
+        const vidCount = state.viewingChannelVideos.length;
+        document.getElementById('channelSubCountText').textContent = `${subCount} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
+        document.getElementById('channelVideoCountText').textContent = `${vidCount} ${vidCount === 1 ? 'video' : 'videos'}`;
+
+        document.getElementById('channelBioText').textContent =
+          profile.bio && profile.bio.trim() ? profile.bio : 'Welcome to my Solara Share channel!';
+
+        const links = Array.isArray(profile.custom_links) ? profile.custom_links.slice(0, 10) : [];
+        const linksSection = document.getElementById('channelLinksSection');
+        const linksGrid = document.getElementById('channelLinksGrid');
+
+        if (links.length === 0) {
+          linksSection.classList.add('hidden');
+        } else {
+          linksSection.classList.remove('hidden');
+          linksGrid.innerHTML = links.map(link => {
+            const safeUrl = sanitizeUrl(link.url);
+            const label = link.title || safeUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+            return `
+              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-solara-500/50 text-xs font-semibold text-solara-400 transition">
+                <i class="fa-solid fa-link text-[10px]"></i>
+                <span class="truncate max-w-[160px]">${escapeHtml(label)}</span>
+              </a>
+            `;
+          }).join('');
+        }
+
+        const isOwnChannel = state.user && state.user.id === creatorId;
+        document.getElementById('channelEditBtn').classList.toggle('hidden', !isOwnChannel);
+        const subBtn = document.getElementById('channelSubscribeBtn');
+        subBtn.classList.toggle('hidden', isOwnChannel);
+        if (!isOwnChannel) {
+          updateChannelSubBtnUI(creatorId);
+        }
+
+        renderChannelVideosGrid();
+      } catch (err) {
+        console.error('Channel error:', err);
+      }
+    }
+
+    function setChannelSort(sortMode) {
+      state.channelSort = sortMode;
+      document.querySelectorAll('.ch-sort-btn').forEach(btn => {
+        const active = btn.dataset.chSort === sortMode;
+        btn.className = active
+          ? 'ch-sort-btn px-3.5 py-1.5 rounded-lg bg-obsidian-800 text-solara-400 transition'
+          : 'ch-sort-btn px-3.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition';
+      });
+      renderChannelVideosGrid();
+    }
+
+    function renderChannelVideosGrid() {
+      const grid = document.getElementById('channelVideosGrid');
+      const empty = document.getElementById('channelVideosEmpty');
+      const sorted = sortVideosList(state.viewingChannelVideos, state.channelSort);
+
+      if (sorted.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = sorted.map(v => renderVideoCard(v)).join('');
+    }
+
+    function updateChannelSubBtnUI(creatorId) {
+      const btn = document.getElementById('channelSubscribeBtn');
+      const isSubbed = state.userSubscriptions.has(creatorId);
+      if (isSubbed) {
+        btn.textContent = 'Subscribed ✓';
+        btn.className = 'px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm bg-obsidian-800 text-solara-400 border border-solara-500/40 hover:bg-obsidian-700 transition';
+      } else {
+        btn.textContent = 'Subscribe';
+        btn.className = 'px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm solara-btn text-obsidian-950 transition';
+      }
+    }
+
+    async function toggleChannelSubscription() {
+      if (!state.user) {
+        showToast('Sign in to subscribe to channels.');
+        openAuthModal('login');
+        return;
+      }
+      if (!state.viewingChannelProfile) return;
+      const creatorId = state.viewingChannelProfile.id;
+      if (creatorId === state.user.id) return;
+
+      const isSubbed = state.userSubscriptions.has(creatorId);
+      if (isSubbed) {
+        state.userSubscriptions.delete(creatorId);
+        updateChannelSubBtnUI(creatorId);
+        await supabaseClient.from('subscriptions').delete().match({ subscriber_id: state.user.id, creator_id: creatorId });
+        showToast('Unsubscribed.');
+      } else {
+        state.userSubscriptions.add(creatorId);
+        updateChannelSubBtnUI(creatorId);
+        await supabaseClient.from('subscriptions').insert({ subscriber_id: state.user.id, creator_id: creatorId });
+        showToast('Subscribed!');
+      }
+
+      const { count } = await supabaseClient.from('subscriptions').select('*', { count: 'exact', head: true }).eq('creator_id', creatorId);
+      const num = count || 0;
+      document.getElementById('channelSubCountText').textContent = `${num} ${num === 1 ? 'subscriber' : 'subscribers'}`;
+      await fetchUserSocialGraph();
+    }
+
+    async function openEditProfileModal() {
+      if (!state.user) {
+        showToast('Please sign in to edit your profile.');
+        openAuthModal('login');
+        return;
+      }
+
+      await ensureUserProfile(state.user);
+      const p = state.profile || {};
+
+      document.getElementById('editProfileForm').reset();
+      document.getElementById('editProfileErrorBox').classList.add('hidden');
+      document.getElementById('editUsernameInput').value = p.username || '';
+      document.getElementById('editBioInput').value = p.bio || '';
+
+      const bannerPrev = document.getElementById('editBannerPreview');
+      const bannerPlace = document.getElementById('editBannerPlaceholder');
+      if (p.banner_url) {
+        bannerPrev.src = p.banner_url;
+        bannerPrev.classList.remove('hidden');
+        bannerPlace.classList.add('hidden');
+      } else {
+        bannerPrev.classList.add('hidden');
+        bannerPlace.classList.remove('hidden');
+      }
+
+      const avatarPrev = document.getElementById('editAvatarPreview');
+      const avatarPlace = document.getElementById('editAvatarPlaceholder');
+      if (p.avatar_url) {
+        avatarPrev.src = p.avatar_url;
+        avatarPrev.classList.remove('hidden');
+        avatarPlace.classList.add('hidden');
+      } else {
+        avatarPrev.classList.add('hidden');
+        avatarPlace.classList.remove('hidden');
+        avatarPlace.textContent = (p.username || 'U').charAt(0).toUpperCase();
+      }
+
+      const isVerified = Boolean(p.is_verified);
+      document.getElementById('editVerifiedIcon').className = isVerified
+        ? 'fa-solid fa-circle-check text-sky-400 text-lg'
+        : 'fa-solid fa-circle-check text-zinc-500 text-lg';
+      document.getElementById('editVerifiedPill').textContent = isVerified ? 'Verified ✓' : 'Not Verified';
+      document.getElementById('editVerifiedPill').className = isVerified
+        ? 'px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-[11px] font-bold text-sky-400'
+        : 'px-2.5 py-1 rounded-full bg-obsidian-800 text-[11px] font-bold text-zinc-400';
+
+      const listEl = document.getElementById('customLinksEditorList');
+      listEl.innerHTML = '';
+      const existingLinks = Array.isArray(p.custom_links) ? p.custom_links.slice(0, 10) : [];
+      if (existingLinks.length === 0) {
+        addCustomLinkRow('', '');
+      } else {
+        existingLinks.forEach(l => addCustomLinkRow(l.title || '', l.url || ''));
+      }
+      updateLinksCounterUI();
+
+      openModal('editProfileModal');
+    }
+
+    function previewProfileImage(event, imgId, placeholderId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = document.getElementById(imgId);
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('hidden');
+      document.getElementById(placeholderId).classList.add('hidden');
+    }
+
+    function addCustomLinkRow(title = '', url = '') {
+      const listEl = document.getElementById('customLinksEditorList');
+      if (listEl.children.length >= 10) {
+        showToast('Maximum of 10 custom links reached.');
+        return;
+      }
+      const row = document.createElement('div');
+      row.className = 'custom-link-row grid grid-cols-12 gap-2 items-center';
+      row.innerHTML = `
+        <input type="text" placeholder="Label (e.g., Website)" value="${escapeHtml(title)}" maxlength="30" class="link-title-input col-span-4 bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        <input type="url" placeholder="https://example.com" value="${escapeHtml(url)}" class="link-url-input col-span-7 bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+        <button type="button" onclick="this.parentElement.remove(); updateLinksCounterUI();" class="col-span-1 text-zinc-500 hover:text-red-400 p-1.5 text-center transition" title="Remove Link">
+          <i class="fa-solid fa-trash text-xs"></i>
+        </button>
+      `;
+      listEl.appendChild(row);
+      updateLinksCounterUI();
+    }
+
+    function updateLinksCounterUI() {
+      const count = document.getElementById('customLinksEditorList').children.length;
+      document.getElementById('linksCountLabel').textContent = count;
+      document.getElementById('addCustomLinkBtn').disabled = count >= 10;
+      document.getElementById('addCustomLinkBtn').classList.toggle('opacity-50', count >= 10);
+    }
+
+    async function saveProfileChanges(e) {
+      e.preventDefault();
+      if (!state.user) return;
+
+      const saveBtn = document.getElementById('saveProfileBtn');
+      const errBox = document.getElementById('editProfileErrorBox');
+      errBox.classList.add('hidden');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        const username = document.getElementById('editUsernameInput').value.trim();
+        const bio = document.getElementById('editBioInput').value.trim();
+        const avatarFile = document.getElementById('editAvatarInput').files[0];
+        const bannerFile = document.getElementById('editBannerInput').files[0];
+
+        if (!username) throw new Error('Channel display name is required.');
+
+        const linkRows = document.querySelectorAll('#customLinksEditorList .custom-link-row');
+        const customLinks = [];
+        linkRows.forEach(row => {
+          const title = row.querySelector('.link-title-input').value.trim();
+          const url = row.querySelector('.link-url-input').value.trim();
+          if (url && customLinks.length < 10) {
+            customLinks.push({
+              title: title || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0],
+              url: sanitizeUrl(url)
+            });
+          }
+        });
+
+        let avatarUrl = state.profile?.avatar_url || null;
+        let bannerUrl = state.profile?.banner_url || null;
+
+        if (avatarFile) {
+          const ext = avatarFile.name.split('.').pop() || 'png';
+          const path = `${state.user.id}/avatar_${Date.now()}.${ext}`;
+          const { error: upErr } = await supabaseClient.storage.from('avatars').upload(path, avatarFile, { upsert: true });
+          if (upErr) throw upErr;
+          avatarUrl = supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+        }
+
+        if (bannerFile) {
+          const ext = bannerFile.name.split('.').pop() || 'jpg';
+          const path = `${state.user.id}/banner_${Date.now()}.${ext}`;
+          const { error: upErr } = await supabaseClient.storage.from('avatars').upload(path, bannerFile, { upsert: true });
+          if (upErr) throw upErr;
+          bannerUrl = supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl;
+        }
+
+        const { data: updated, error: updateErr } = await supabaseClient
+          .from('profiles')
+          .update({
+            username,
+            bio,
+            avatar_url: avatarUrl,
+            banner_url: bannerUrl,
+            custom_links: customLinks
+          })
+          .eq('id', state.user.id)
+          .select()
+          .single();
+
+        if (updateErr) throw updateErr;
+
+        state.profile = updated;
+        updateAuthUI();
+        closeModal('editProfileModal');
+        showToast('Channel profile saved!');
+
+        if (state.currentRoute === 'channel' && state.viewingChannelProfile?.id === state.user.id) {
+          await openChannelView(state.user.id);
+        } else {
+          await loadCurrentFeed();
+        }
+      } catch (err) {
+        console.error('Profile save error:', err);
+        errBox.textContent = `Save failed: ${err.message}. Run the Setup SQL script if columns or the 'avatars' bucket are missing.`;
+        errBox.classList.remove('hidden');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Profile';
+      }
+    }
+
+    // =========================================================================
+    // 10. AUTHENTICATION HANDLERS
+    // =========================================================================
+    function openAuthModal(mode) {
+      state.authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('authModalTitle').textContent = isSignup ? 'Create your account' : 'Welcome back';
+      document.getElementById('authModalSubtitle').textContent = isSignup ? 'Join Solara Share & start uploading' : 'Sign in to your Solara Share account';
+      document.getElementById('signupUsernameField').classList.toggle('hidden', !isSignup);
+      document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Account' : 'Sign In';
+      document.getElementById('authSwitchText').textContent = isSignup ? 'Already have an account?' : 'New to Solara Share?';
+      document.getElementById('authSwitchBtn').textContent = isSignup ? 'Sign in' : 'Create an account';
+      document.getElementById('authErrorBox').classList.add('hidden');
+      openModal('authModal');
+    }
+
+    function switchAuthMode() {
+      openAuthModal(state.authMode === 'login' ? 'signup' : 'login');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const username = document.getElementById('authUsername').value.trim();
+      const errBox = document.getElementById('authErrorBox');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      errBox.classList.add('hidden');
+      submitBtn.disabled = true;
+
+      try {
+        if (state.authMode === 'signup') {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: { data: { username: username || email.split('@')[0] } }
+          });
+          if (error) throw error;
+          if (data.user && !data.session) {
+            errBox.textContent = 'Account created! Check your email to confirm, or disable "Confirm email" in Supabase Auth settings.';
+            errBox.classList.remove('hidden');
+          } else {
+            closeModal('authModal');
+            showToast('Welcome to Solara Share!');
+          }
+        } else {
+          const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeModal('authModal');
+          showToast('Signed in!');
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function signOutUser() {
+      await supabaseClient.auth.signOut();
+      showToast('Signed out.');
+      if (['subscriptions', 'studio', 'liked'].includes(state.currentRoute)) {
+        navigateTo('home');
+      }
+    }
+
+    // =========================================================================
+    // 11. SEARCH, COOKIES, BANNER AD & UI HELPERS
+    // =========================================================================
+    function handleSearchInput(e) {
+      state.searchQuery = e.target.value.trim();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+      if (['watch', 'channel'].includes(state.currentRoute)) {
+        navigateTo('home');
+      } else {
+        loadCurrentFeed();
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      state.searchQuery = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      loadCurrentFeed();
+    }
+
+    function initCookieConsent() {
+      const consent = getCookie('solara_cookie_consent');
+      if (!consent) {
+        document.getElementById('cookieBanner').classList.remove('hidden');
+      }
+    }
+
+    function saveCookiePreferences(level) {
+      const allowPrefs = level === 'all' ? document.getElementById('cookiePrefsCheckbox')?.checked ?? true : false;
+      setCookie('solara_cookie_consent', level, 365);
+      setCookie('solara_allow_prefs', allowPrefs ? '1' : '0', 365);
+      document.getElementById('cookieBanner').classList.add('hidden');
+      closeModal('cookieModal');
+      showToast('Cookie preferences saved.');
+    }
+
+    function initBannerAdState() {
+      if (getCookie('solara_ad_dismissed') === '1') {
+        document.getElementById('slimBannerAd').classList.add('hidden');
+      }
+    }
+
+    function dismissBannerAd() {
+      document.getElementById('slimBannerAd').classList.add('hidden');
+      setCookie('solara_ad_dismissed', '1', 7);
+    }
+
+    function setCookie(name, value, days) {
+      const expires = new Date(Date.now() + days * 864e5).toUTCString();
+      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+    }
+
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? decodeURIComponent(match[2]) : null;
+    }
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.add('hidden');
+    }
+
+    function toggleUserDropdown() {
+      document.getElementById('userDropdown')?.classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('userMenu');
+      const dropdown = document.getElementById('userDropdown');
+      if (menu && dropdown && !menu.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobileSidebarBackdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar')?.classList.add('-translate-x-full');
+      document.getElementById('mobileSidebarBackdrop')?.classList.add('hidden');
+    }
+
+    function updateDbBadge(connected, label) {
+      const badge = document.getElementById('dbStatusBadge');
+      if (!badge) return;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${escapeHtml(label)}`;
+    }
+
+    function copySetupSql() {
+      const code = document.getElementById('setupSqlCode')?.textContent || '';
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('SQL copied to clipboard!');
+    }
+
+    function shareCurrentVideo() {
+      if (!state.currentVideo) return;
+      const shareText = `${state.currentVideo.title} — ${window.location.href}`;
+      const temp = document.createElement('input');
+      temp.value = shareText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Video link copied to clipboard!');
+    }
+
+    function renderVerifiedIcon(isVerified) {
+      if (!isVerified) return '';
+      return `<i class="fa-solid fa-circle-check text-sky-400 text-xs shrink-0" title="Verified Creator"></i>`;
+    }
+
+    function sanitizeUrl(url) {
+      if (!url) return '#';
+      const trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toastNotification');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(window.__solaraToastTimer);
+      window.__solaraToastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 2800);
+    }
+
+    function formatCount(num) {
+      const n = Number(num || 0);
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(n);
+    }
+
+    function formatTimeAgo(dateStr) {
+      if (!dateStr) return 'Recently';
+      const diffSec = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
+      if (diffSec < 60) return 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 30) return `${diffDay}d ago`;
+      const diffMo = Math.floor(diffDay / 30);
+      if (diffMo < 12) return `${diffMo}mo ago`;
+      return `${Math.floor(diffMo / 12)}y ago`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+  </script>
+</body>
+</html>
