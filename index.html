@@ -44,7 +44,6 @@
       background: linear-gradient(135deg, #60a5fa 0%, #818cf8 100%);
     }
 
-    /* Night Sky Logo + Spin & Shine Hover Animation */
     .logo-badge {
       position: relative;
       overflow: hidden;
@@ -89,9 +88,8 @@
 </head>
 <body class="bg-night-950 text-slate-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-starlight-500 selection:text-white">
 
-  <!-- TOP NAVIGATION BAR (YouTube-inspired layout) -->
+  <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-40 h-14 sm:h-16 bg-night-950/95 backdrop-blur-md border-b border-night-800/80 px-2.5 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
-    <!-- Left: Hamburger + Night Sky Logo -->
     <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
       <button type="button" onclick="toggleMobileSidebar()" aria-label="Toggle Menu" class="p-2 rounded-full text-slate-300 hover:text-white hover:bg-night-850 transition">
         <i class="fa-solid fa-bars text-base"></i>
@@ -106,7 +104,6 @@
       </button>
     </div>
 
-    <!-- Center: YouTube-Style Pill Search Box with Integrated Search Button -->
     <form onsubmit="submitSearchForm(event)" class="flex-1 min-w-0 max-w-2xl mx-1 sm:mx-4 flex items-center">
       <div class="flex items-center w-full bg-night-900 border border-night-700 focus-within:border-starlight-500 rounded-full overflow-hidden shadow-inner">
         <div class="relative flex-1 flex items-center min-w-0">
@@ -130,7 +127,6 @@
       </div>
     </form>
 
-    <!-- Right: Shorts/Scroll, Create/Upload, Setup SQL, Account -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
       <button type="button" onclick="openUploadModal()" aria-label="Create / Upload" title="Create" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-full bg-night-850 hover:bg-night-800 text-xs sm:text-sm font-medium text-slate-100 transition">
         <i class="fa-solid fa-plus text-starlight-400"></i>
@@ -142,13 +138,11 @@
         <span class="hidden lg:inline">SQL</span>
       </button>
 
-      <!-- Logged Out Button -->
       <button id="signInBtn" type="button" onclick="openAuthModal('login')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-night-700 hover:bg-starlight-500/15 hover:border-starlight-400/50 text-starlight-400 font-medium text-xs sm:text-sm transition whitespace-nowrap">
         <i class="fa-regular fa-circle-user text-sm"></i>
         <span>Sign in</span>
       </button>
 
-      <!-- Logged In User Menu -->
       <div id="userMenu" class="hidden relative">
         <button type="button" onclick="toggleUserDropdown()" class="flex items-center gap-1.5 p-0.5 rounded-full hover:ring-2 hover:ring-starlight-400/60 transition">
           <div id="navUserAvatar" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white overflow-hidden bg-starlight-600 shrink-0">U</div>
@@ -185,15 +179,12 @@
     </div>
   </header>
 
-  <!-- MAIN SHELL: YOUTUBE-STYLE SIDEBAR + CONTENT -->
+  <!-- MAIN SHELL -->
   <div class="flex-1 flex relative">
-    <!-- Mobile Sidebar Backdrop -->
     <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 z-30 bg-black/70 lg:hidden"></div>
 
-    <!-- Left Navigation Rail -->
     <aside id="sidebar" class="fixed lg:sticky top-14 sm:top-16 left-0 z-30 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] w-60 bg-night-950 border-r border-night-800/70 p-3 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 overflow-y-auto">
       <div class="space-y-4">
-        <!-- Primary Section -->
         <div class="space-y-1">
           <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium bg-night-850 text-white transition">
             <i class="fa-solid fa-house w-5 text-center"></i>
@@ -209,7 +200,6 @@
           </button>
         </div>
 
-        <!-- You Section -->
         <div class="pt-3 border-t border-night-800/80 space-y-1">
           <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">You</p>
           <button type="button" data-nav="studio" onclick="navigateTo('studio')" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-night-900 hover:text-white transition">
@@ -226,7 +216,6 @@
           </button>
         </div>
 
-        <!-- Subscriptions Channels List -->
         <div class="pt-3 border-t border-night-800/80 space-y-1">
           <div class="px-3 pb-1 flex items-center justify-between">
             <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Subscriptions</p>
@@ -238,7 +227,6 @@
         </div>
       </div>
 
-      <!-- Footer Links -->
       <div class="pt-4 mt-4 border-t border-night-800/80 px-2 space-y-2 text-[11px] text-slate-500">
         <div class="flex items-center justify-between gap-2">
           <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 text-slate-400 truncate">
@@ -250,16 +238,14 @@
       </div>
     </aside>
 
-    <!-- Main Content Area -->
     <main id="mainContentContainer" class="flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1680px] mx-auto w-full">
 
-      <!-- Optional Schema Setup Notice -->
       <div id="schemaNoticeBanner" class="hidden mb-5 p-3.5 rounded-xl bg-night-900 border border-starlight-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-start sm:items-center gap-3">
           <i class="fa-solid fa-circle-info text-starlight-400 text-base mt-0.5 sm:mt-0"></i>
           <div>
-            <p class="text-sm font-semibold text-white">Database setup check</p>
-            <p id="schemaNoticeDetail" class="text-xs text-slate-300">Run the SQL script in your Supabase SQL Editor so tables, subscriptions, and buckets exist.</p>
+            <p class="text-sm font-semibold text-white">Database setup notice</p>
+            <p id="schemaNoticeDetail" class="text-xs text-slate-300">Run the SQL script in your Supabase SQL Editor so all tables and columns exist.</p>
           </div>
         </div>
         <button type="button" onclick="openModal('sqlSetupModal')" class="px-4 py-2 rounded-lg night-btn text-white font-semibold text-xs shrink-0">
@@ -267,15 +253,15 @@
         </button>
       </div>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 1: FEED GRID VIEW (Home, Subscriptions, Studio, Liked)       -->
-      <!-- ================================================================= -->
+      <!-- VIEW 1: FEED GRID VIEW -->
       <section id="feedView">
-        <!-- YouTube-style Filter Chips Bar -->
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
             <button type="button" data-sort="newest" onclick="setFeedSort('newest')" class="feed-sort-btn px-3.5 py-1.5 rounded-lg bg-white text-night-950 text-xs font-semibold transition whitespace-nowrap">
               All / Latest
+            </button>
+            <button type="button" data-sort="longform" onclick="setFeedSort('longform')" class="feed-sort-btn px-3.5 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+              Longform
             </button>
             <button type="button" data-sort="popular" onclick="setFeedSort('popular')" class="feed-sort-btn px-3.5 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap">
               Popular
@@ -301,12 +287,11 @@
 
         <p id="feedSubheading" class="text-xs text-slate-400 mb-4 hidden"></p>
 
-        <!-- Single Subtle Dismissible Banner -->
         <div id="slimBannerAd" class="mb-5 px-4 py-2.5 rounded-xl bg-night-900/90 border border-night-800 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="px-2 py-0.5 rounded bg-night-800 text-[10px] font-bold uppercase tracking-wider text-starlight-400 shrink-0">Featured</span>
             <p class="text-xs text-slate-300 truncate">
-              Subscribe to your favorite creators on <strong class="text-white">Solara Share</strong> to build your personal feed.
+              Upload <strong class="text-white">Longform</strong> or <strong class="text-starlight-400">Short</strong> videos and engage with threaded comments on <strong class="text-white">Solara Share</strong>.
             </p>
           </div>
           <button type="button" onclick="dismissBannerAd()" aria-label="Dismiss banner" class="text-slate-500 hover:text-slate-200 p-1 rounded-lg hover:bg-night-800 transition shrink-0">
@@ -314,7 +299,6 @@
           </button>
         </div>
 
-        <!-- Loading Skeleton Grid -->
         <div id="feedLoadingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
           <div class="space-y-3 animate-pulse">
             <div class="aspect-video rounded-xl bg-night-900"></div>
@@ -358,10 +342,8 @@
           </div>
         </div>
 
-        <!-- Videos Grid -->
-        <div id="videosGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7"></div>
+        <div id="videosGrid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7"></div>
 
-        <!-- Empty State -->
         <div id="feedEmptyState" class="hidden py-16 text-center bg-night-900/50 border border-night-800 rounded-2xl px-4">
           <div class="w-12 h-12 rounded-full bg-night-850 text-starlight-400 flex items-center justify-center mx-auto mb-3 text-lg">
             <i class="fa-solid fa-film"></i>
@@ -374,14 +356,10 @@
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 2: WATCH VIDEO VIEW (YouTube-Style Player & Channel Row)     -->
-      <!-- ================================================================= -->
+      <!-- VIEW 2: WATCH VIDEO VIEW -->
       <section id="watchView" class="hidden">
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <!-- Primary Column -->
           <div class="xl:col-span-2 space-y-3.5">
-            <!-- Video Player Wrapper -->
             <div id="playerContainer" class="relative bg-black rounded-xl overflow-hidden border border-night-800 shadow-xl">
               <video
                 id="mainVideoPlayer"
@@ -392,7 +370,6 @@
                 class="w-full aspect-video max-h-[72vh] bg-black block"
               ></video>
 
-              <!-- Compact Overlay Controls Bar -->
               <div class="bg-night-900 border-t border-night-800 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2">
                   <button type="button" onclick="cyclePlaybackSpeed()" class="px-2.5 py-1 rounded-md bg-night-850 hover:bg-night-800 text-slate-200 font-medium transition">
@@ -405,6 +382,7 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                  <span id="watchVideoTypeBadge" class="px-2.5 py-0.5 rounded-full bg-night-850 border border-night-700 text-[11px] font-semibold text-starlight-400 uppercase">Longform</span>
                   <button type="button" onclick="toggleTheaterMode()" class="px-2.5 py-1 rounded-md bg-night-850 hover:bg-night-800 text-slate-200 font-medium flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-tv"></i>
                     <span class="hidden sm:inline">Theater</span>
@@ -417,10 +395,8 @@
               </div>
             </div>
 
-            <!-- Video Title -->
             <h1 id="watchVideoTitle" class="text-lg sm:text-xl font-bold text-white leading-snug">Video Title</h1>
 
-            <!-- YouTube-Style Creator Row + Subscribe Button + Like/Share Pills -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex items-center gap-3">
                 <div id="watchCreatorAvatar" onclick="if(state.currentVideo) openChannelView(state.currentVideo.user_id)" title="View Channel" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0 cursor-pointer overflow-hidden bg-starlight-600">C</div>
@@ -445,15 +421,21 @@
               </div>
             </div>
 
-            <!-- Creator Controls Panel (Only visible to the video owner) -->
+            <!-- Creator Controls Panel -->
             <div id="creatorControlsPanel" class="hidden p-4 rounded-xl bg-night-900 border border-night-700 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-semibold text-starlight-400 flex items-center gap-1.5">
                   <i class="fa-solid fa-sliders"></i> Creator Video Settings
                 </span>
-                <button type="button" onclick="openDeleteVideoModal()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition">
-                  <i class="fa-solid fa-trash"></i> Delete video
-                </button>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="toggleCurrentVideoType()" class="px-3 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 border border-night-700 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-repeat text-starlight-400"></i>
+                    <span id="toggleVideoTypeLabel">Switch to Short</span>
+                  </button>
+                  <button type="button" onclick="openDeleteVideoModal()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-trash"></i> Delete video
+                  </button>
+                </div>
               </div>
 
               <div class="pt-2.5 border-t border-night-800 space-y-2">
@@ -474,7 +456,6 @@
               </div>
             </div>
 
-            <!-- YouTube-Style Collapsible Description Box -->
             <div class="p-3.5 rounded-xl bg-night-900 hover:bg-night-850/80 transition space-y-1.5">
               <div class="flex items-center gap-2 text-xs font-semibold text-slate-200">
                 <span id="watchViewsText">0 views</span>
@@ -484,15 +465,14 @@
               <p id="watchDescriptionText" class="text-sm text-slate-300 whitespace-pre-line leading-relaxed"></p>
             </div>
 
-            <!-- Comments Section -->
+            <!-- Threaded Comments Section -->
             <div class="pt-3 space-y-4">
               <h2 class="text-base font-bold text-white flex items-center gap-2">
                 <span id="commentCountBadge">0</span>
                 <span>Comments</span>
               </h2>
 
-              <!-- Add Comment Form -->
-              <form onsubmit="submitComment(event)" class="flex items-start gap-3">
+              <form onsubmit="submitComment(event, null)" class="flex items-start gap-3">
                 <div id="commentCurrentUserAvatar" class="w-9 h-9 rounded-full bg-night-850 flex items-center justify-center font-bold text-xs text-slate-400 shrink-0 mt-0.5 overflow-hidden">?</div>
                 <div class="flex-1 space-y-2">
                   <input
@@ -514,28 +494,22 @@
                 </div>
               </form>
 
-              <!-- Comments List -->
               <div id="commentsList" class="space-y-4 pt-2"></div>
             </div>
           </div>
 
-          <!-- Secondary Column: Up Next Sidebar -->
           <aside class="space-y-2.5">
             <div id="recommendedVideosList" class="space-y-2.5"></div>
           </aside>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 3: CHANNEL PROFILE PAGE (YouTube Channel Header + Subscribe) -->
-      <!-- ================================================================= -->
+      <!-- VIEW 3: CHANNEL PROFILE PAGE -->
       <section id="channelView" class="hidden space-y-5">
-        <!-- Banner Image -->
         <div id="channelBannerContainer" class="relative h-32 sm:h-48 md:h-56 w-full rounded-2xl bg-gradient-to-r from-night-900 via-blue-950/60 to-indigo-950/60 overflow-hidden">
           <img id="channelBannerImg" class="hidden w-full h-full object-cover" alt="Channel Banner" />
         </div>
 
-        <!-- Profile Header Row -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
           <div class="flex items-center gap-4">
             <div id="channelAvatarContainer" class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-starlight-600 flex items-center justify-center font-bold text-2xl sm:text-4xl text-white overflow-hidden shrink-0">
@@ -574,7 +548,6 @@
           </div>
         </div>
 
-        <!-- Channel Tabs & Sort Bar -->
         <div class="border-b border-night-800 flex items-center justify-between gap-3 pt-1">
           <div class="flex items-center gap-6 text-sm font-semibold">
             <span class="py-2.5 border-b-2 border-white text-white">Videos</span>
@@ -586,16 +559,13 @@
           </div>
         </div>
 
-        <!-- Channel Videos Grid -->
         <div id="channelVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7"></div>
         <div id="channelVideosEmpty" class="hidden py-12 text-center bg-night-900/50 border border-night-800 rounded-xl">
           <p class="text-sm text-slate-400">This channel hasn't uploaded any videos yet.</p>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW 4: SHORTS VERTICAL SNAP-SCROLL FEED                          -->
-      <!-- ================================================================= -->
+      <!-- VIEW 4: SHORTS VERTICAL SNAP-SCROLL FEED -->
       <section id="scrollView" class="hidden relative w-full h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] bg-black overflow-hidden">
         <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
           <button type="button" onclick="navigateTo('home')" class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
@@ -625,18 +595,16 @@
             <i class="fa-solid fa-bolt"></i>
           </div>
           <h3 class="text-base font-bold text-white">No Shorts available yet</h3>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-sm">Upload a video to start the vertical feed.</p>
-          <button type="button" onclick="openUploadModal()" class="mt-4 px-5 py-2 rounded-full night-btn text-white font-semibold text-xs sm:text-sm">
-            Upload video
+          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-sm">Upload a video with format set to Short to populate this feed.</p>
+          <button type="button" onclick="openUploadModal('short')" class="mt-4 px-5 py-2 rounded-full night-btn text-white font-semibold text-xs sm:text-sm">
+            Upload a Short
           </button>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- DRAWER / MODAL: SCROLL FEED COMMENTS DRAWER                           -->
-  <!-- ===================================================================== -->
+  <!-- SCROLL COMMENTS DRAWER -->
   <div id="scrollCommentsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-night-900 border-t sm:border border-night-700 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[82vh] flex flex-col shadow-2xl">
       <div class="px-5 py-3.5 border-b border-night-800 flex items-center justify-between shrink-0">
@@ -669,9 +637,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 1: AUTHENTICATION (SIGN IN / SIGN UP)                           -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 1: AUTH -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-night-900 border border-night-700 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
       <button type="button" onclick="closeModal('authModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
@@ -718,9 +684,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 2: UPLOAD VIDEO                                                 -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 2: UPLOAD VIDEO (WITH SHORT / LONGFORM SELECTOR) -->
   <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-night-900 border border-night-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative my-8">
       <button type="button" onclick="closeModal('uploadModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
@@ -728,9 +692,35 @@
       </button>
 
       <h2 class="text-lg font-bold text-white">Upload video</h2>
-      <p class="text-xs text-slate-400 mt-0.5 mb-5">Publish a new video to your channel.</p>
+      <p class="text-xs text-slate-400 mt-0.5 mb-5">Choose whether this upload is a Short or Longform video.</p>
 
       <form id="uploadForm" onsubmit="handleVideoUpload(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Video format *</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="videoTypeRadio" value="longform" checked class="peer sr-only" />
+              <div class="p-3 rounded-xl bg-night-950 border border-night-700 peer-checked:border-starlight-400 peer-checked:bg-starlight-500/10 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-tv text-starlight-400"></i>
+                <div>
+                  <p class="text-xs font-semibold text-white">Longform</p>
+                  <p class="text-[11px] text-slate-400">Standard feed &amp; watch</p>
+                </div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="videoTypeRadio" value="short" class="peer sr-only" />
+              <div class="p-3 rounded-xl bg-night-950 border border-night-700 peer-checked:border-starlight-400 peer-checked:bg-starlight-500/10 transition flex items-center gap-2.5">
+                <i class="fa-solid fa-bolt text-starlight-400"></i>
+                <div>
+                  <p class="text-xs font-semibold text-white">Short</p>
+                  <p class="text-[11px] text-slate-400">Vertical Shorts feed</p>
+                </div>
+              </div>
+            </label>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-medium text-slate-300 mb-1">Video file (.mp4, .webm, .mov) *</label>
           <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" required onchange="handleVideoFileSelected(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-night-800 file:text-starlight-400 bg-night-950 border border-night-700 rounded-lg p-1.5 cursor-pointer" />
@@ -776,9 +766,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 3: DELETE VIDEO CONFIRMATION                                    -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 3: DELETE VIDEO -->
   <div id="deleteVideoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-night-900 border border-night-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <h3 class="text-base font-bold text-white">Permanently delete this video?</h3>
@@ -792,9 +780,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 4: EDIT CHANNEL PROFILE                                         -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 4: EDIT CHANNEL PROFILE -->
   <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-night-900 border border-night-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative my-8">
       <button type="button" onclick="closeModal('editProfileModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
@@ -871,9 +857,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 5: DATABASE & STORAGE SQL SETUP GUIDE + MOBILE LOG              -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 5: SQL MIGRATION & LOG -->
   <div id="sqlSetupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-night-900 border border-night-700 rounded-2xl max-w-3xl w-full p-6 shadow-2xl relative my-8">
       <button type="button" onclick="closeModal('sqlSetupModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
@@ -881,13 +865,12 @@
       </button>
 
       <h2 class="text-lg font-bold text-white flex items-center gap-2">
-        <i class="fa-solid fa-database text-starlight-400"></i> Supabase SQL Schema &amp; Subscriptions
+        <i class="fa-solid fa-database text-starlight-400"></i> Feature Migration SQL &amp; Log
       </h2>
       <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-4">
-        Paste this into your Supabase <strong class="text-white">SQL Editor</strong> and click <strong class="text-white">Run</strong> to set up profiles, videos, likes, comments, subscriptions, and storage buckets.
+        Run this in Supabase <strong class="text-white">SQL Editor</strong> for video types, threaded replies, comment pins, creator hearts, and comment likes.
       </p>
 
-      <!-- Mobile-Friendly Supabase Activity & Error Log -->
       <div class="mb-5 p-3.5 rounded-xl bg-night-950 border border-night-800 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -907,118 +890,46 @@
         <button type="button" onclick="copySetupSql()" class="sticky top-2 float-right z-10 px-3.5 py-1.5 rounded-lg night-btn text-white font-semibold text-xs shadow">
           <i class="fa-regular fa-copy mr-1"></i> Copy SQL
         </button>
-        <pre id="setupSqlCode" class="bg-night-950 border border-night-800 rounded-xl p-4 text-xs font-mono text-sky-300 overflow-x-auto max-h-80 leading-relaxed select-all">-- 1. Profiles Table
-create table if not exists public.profiles (
-  id uuid references auth.users on delete cascade primary key,
-  username text unique not null,
-  avatar_color text default '#3b82f6',
-  avatar_url text,
-  banner_url text,
-  bio text default '',
-  custom_links jsonb default '[]'::jsonb,
-  is_verified boolean default false,
-  created_at timestamptz default now()
-);
+        <pre id="setupSqlCode" class="bg-night-950 border border-night-800 rounded-xl p-4 text-xs font-mono text-sky-300 overflow-x-auto max-h-80 leading-relaxed select-all">alter table public.videos
+  add column if not exists video_type text not null default 'longform'
+  check (video_type in ('short', 'longform'));
 
-alter table public.profiles add column if not exists avatar_url text;
-alter table public.profiles add column if not exists banner_url text;
-alter table public.profiles add column if not exists bio text default '';
-alter table public.profiles add column if not exists custom_links jsonb default '[]'::jsonb;
-alter table public.profiles add column if not exists is_verified boolean default false;
+alter table public.comments
+  add column if not exists parent_id uuid references public.comments(id) on delete cascade,
+  add column if not exists is_pinned boolean not null default false,
+  add column if not exists is_hearted boolean not null default false;
 
--- 2. Videos Table
-create table if not exists public.videos (
-  id uuid default gen_random_uuid() primary key,
+drop policy if exists "Video owners moderate comments" on public.comments;
+create policy "Video owners moderate comments"
+  on public.comments for update
+  using (
+    exists (
+      select 1 from public.videos v
+      where v.id = video_id and v.user_id = auth.uid()
+    )
+  );
+
+create table if not exists public.comment_likes (
   user_id uuid references public.profiles(id) on delete cascade not null,
-  title text not null,
-  description text,
-  video_url text not null,
-  thumbnail_url text,
-  banned_words text[] default '{}',
-  views int default 0,
-  created_at timestamptz default now()
-);
-
--- 3. Likes Table
-create table if not exists public.likes (
-  user_id uuid references public.profiles(id) on delete cascade,
-  video_id uuid references public.videos(id) on delete cascade,
-  primary key (user_id, video_id)
-);
-
--- 4. Comments Table
-create table if not exists public.comments (
-  id uuid default gen_random_uuid() primary key,
-  video_id uuid references public.videos(id) on delete cascade not null,
-  user_id uuid references public.profiles(id) on delete cascade not null,
-  content text not null,
-  created_at timestamptz default now()
-);
-
--- 5. Subscriptions / Follows Table
-create table if not exists public.subscriptions (
-  follower_id uuid references public.profiles(id) on delete cascade not null,
-  following_id uuid references public.profiles(id) on delete cascade not null,
+  comment_id uuid references public.comments(id) on delete cascade not null,
   created_at timestamptz default now(),
-  primary key (follower_id, following_id),
-  constraint no_self_subscribe check (follower_id <> following_id)
+  primary key (user_id, comment_id)
 );
 
--- 6. Row Level Security Policies
-alter table public.profiles enable row level security;
-alter table public.videos enable row level security;
-alter table public.likes enable row level security;
-alter table public.comments enable row level security;
-alter table public.subscriptions enable row level security;
+alter table public.comment_likes enable row level security;
 
-create policy "Public read profiles" on public.profiles for select using (true);
-create policy "Users insert own profile" on public.profiles for insert with check (auth.uid() = id);
-create policy "Users update own profile" on public.profiles for update using (auth.uid() = id);
+drop policy if exists "Public read comment likes" on public.comment_likes;
+create policy "Public read comment likes"
+  on public.comment_likes for select using (true);
 
-create policy "Public read videos" on public.videos for select using (true);
-create policy "Auth users insert videos" on public.videos for insert with check (auth.uid() = user_id);
-create policy "Creators update own videos" on public.videos for update using (auth.uid() = user_id);
-create policy "Anyone can increment views" on public.videos for update using (true);
-create policy "Creators delete own videos" on public.videos for delete using (auth.uid() = user_id);
-
-create policy "Public read likes" on public.likes for select using (true);
-create policy "Auth users manage likes" on public.likes for all using (auth.uid() = user_id);
-
-create policy "Public read comments" on public.comments for select using (true);
-create policy "Auth users insert comments" on public.comments for insert with check (auth.uid() = user_id);
-create policy "Authors or video owners delete comments" on public.comments for delete using (
-  auth.uid() = user_id or exists (
-    select 1 from public.videos v where v.id = video_id and v.user_id = auth.uid()
-  )
-);
-
-create policy "Public read subscriptions" on public.subscriptions for select using (true);
-create policy "Auth users manage own subscriptions" on public.subscriptions for all using (auth.uid() = follower_id);
-
--- 7. Storage Buckets
-insert into storage.buckets (id, name, public) values ('videos', 'videos', true) on conflict (id) do nothing;
-insert into storage.buckets (id, name, public) values ('thumbnails', 'thumbnails', true) on conflict (id) do nothing;
-insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true) on conflict (id) do nothing;
-
-create policy "Public read videos bucket" on storage.objects for select using (bucket_id = 'videos');
-create policy "Auth upload videos bucket" on storage.objects for insert with check (bucket_id = 'videos' and auth.role() = 'authenticated');
-create policy "Auth delete videos bucket" on storage.objects for delete using (bucket_id = 'videos' and auth.uid() = owner);
-
-create policy "Public read thumbnails bucket" on storage.objects for select using (bucket_id = 'thumbnails');
-create policy "Auth upload thumbnails bucket" on storage.objects for insert with check (bucket_id = 'thumbnails' and auth.role() = 'authenticated');
-create policy "Auth delete thumbnails bucket" on storage.objects for delete using (bucket_id = 'thumbnails' and auth.uid() = owner);
-
-create policy "Public read avatars bucket" on storage.objects for select using (bucket_id = 'avatars');
-create policy "Auth upload avatars bucket" on storage.objects for insert with check (bucket_id = 'avatars' and auth.role() = 'authenticated');
-create policy "Auth update avatars bucket" on storage.objects for update using (bucket_id = 'avatars' and auth.uid() = owner);
-create policy "Auth delete avatars bucket" on storage.objects for delete using (bucket_id = 'avatars' and auth.uid() = owner);</pre>
+drop policy if exists "Auth users manage own comment likes" on public.comment_likes;
+create policy "Auth users manage own comment likes"
+  on public.comment_likes for all using (auth.uid() = user_id);</pre>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODAL 6: COOKIE PREFERENCES                                           -->
-  <!-- ===================================================================== -->
+  <!-- MODAL 6: COOKIE PREFERENCES -->
   <div id="cookieModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-night-900 border border-night-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -1069,13 +980,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- TOAST -->
   <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-night-850 border border-night-700 text-xs sm:text-sm font-medium text-white shadow-2xl"></div>
 
   <script>
-    // =========================================================================
-    // 1. SUPABASE CLIENT INITIALIZATION
-    // =========================================================================
     const SUPABASE_URL = 'https://fbcvmehogomnikiwskrb.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_dNdSbE9b5Knwd8XaHSLVAg__sTkJfmv';
 
@@ -1088,9 +996,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       console.error('Failed to initialize Supabase client:', e);
     }
 
-    // =========================================================================
-    // 2. APPLICATION STATE & DIAGNOSTICS
-    // =========================================================================
     const state = {
       user: null,
       profile: null,
@@ -1103,6 +1008,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       allVideos: [],
       currentVideo: null,
       userLikes: new Set(),
+      userCommentLikes: new Set(),
       subscribedChannelIds: new Set(),
       subscribedChannels: [],
       autoCapturedThumbnailBlob: null,
@@ -1114,7 +1020,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       scrollMuted: true,
       scrollObserver: null,
       scrollViewedIds: new Set(),
-      scrollDrawerVideo: null
+      scrollDrawerVideo: null,
+      activeReplyCommentId: null
     };
 
     function recordDiagnostic(label, detail, isError = true) {
@@ -1126,9 +1033,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       };
       state.errorLog = [entry, ...state.errorLog].slice(0, 25);
       renderErrorLog();
-      if (isError) {
-        console.error(`[Solara ${label}]:`, detail);
-      }
+      if (isError) console.error(`[Solara ${label}]:`, detail);
     }
 
     function clearErrorLog() {
@@ -1152,9 +1057,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       `).join('');
     }
 
-    // =========================================================================
-    // 3. APP STARTUP & AUTH LISTENER
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       initCookieConsent();
       initBannerAdState();
@@ -1162,154 +1064,121 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
       if (!supabaseClient) {
         updateDbBadge(false, 'SDK Unavailable');
-        document.getElementById('schemaNoticeDetail').textContent = 'Supabase SDK failed to load. Check your network connection or open Setup SQL.';
+        document.getElementById('schemaNoticeDetail').textContent = 'Supabase SDK failed to load.';
         document.getElementById('schemaNoticeBanner').classList.remove('hidden');
         document.getElementById('feedLoadingGrid').classList.add('hidden');
         document.getElementById('feedEmptyState').classList.remove('hidden');
-        recordDiagnostic('Supabase Init', 'window.supabase client could not be created.', true);
         return;
       }
 
+      let initialLoadFinished = false;
       try {
-        const { data: { session }, error: sessionErr } = await supabaseClient.auth.getSession();
-        if (sessionErr) {
-          recordDiagnostic('Session Check', sessionErr.message, true);
-        }
-
-        if (session?.user) {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session && session.user) {
           state.user = session.user;
           await ensureUserProfile(session.user);
           await fetchUserSocialGraph();
         }
         updateAuthUI();
         renderSidebarSubscriptions();
+        await loadCurrentFeed();
+        initialLoadFinished = true;
 
-        supabaseClient.auth.onAuthStateChange(async (_event, newSession) => {
-          state.user = newSession?.user || null;
+        supabaseClient.auth.onAuthStateChange(async (event, newSession) => {
+          if (event === 'INITIAL_SESSION' && initialLoadFinished) return;
+          state.user = (newSession && newSession.user) ? newSession.user : null;
           if (state.user) {
             await ensureUserProfile(state.user);
             await fetchUserSocialGraph();
           } else {
             state.profile = null;
             state.userLikes.clear();
+            state.userCommentLikes.clear();
             state.subscribedChannelIds.clear();
             state.subscribedChannels = [];
           }
           updateAuthUI();
           renderSidebarSubscriptions();
-          if (state.currentRoute !== 'watch' && state.currentRoute !== 'channel') {
-            await loadCurrentFeed();
-          } else if (state.currentRoute === 'watch' && state.currentVideo) {
+          if (state.currentRoute === 'watch' && state.currentVideo) {
             await openWatchView(state.currentVideo.id, true);
           } else if (state.currentRoute === 'channel' && state.viewingChannelProfile) {
             await openChannelView(state.viewingChannelProfile.id);
+          } else if (state.currentRoute !== 'scroll') {
+            await loadCurrentFeed();
           }
         });
-
-        await loadCurrentFeed();
       } catch (err) {
-        const msg = err?.message || String(err);
-        recordDiagnostic('Startup Error', msg, true);
-        updateDbBadge(false, 'Check SQL Setup');
-        document.getElementById('schemaNoticeDetail').textContent = msg;
-        document.getElementById('schemaNoticeBanner').classList.remove('hidden');
-        document.getElementById('feedLoadingGrid').classList.add('hidden');
-        document.getElementById('feedEmptyState').classList.remove('hidden');
+        recordDiagnostic('Startup Error', (err && err.message) ? err.message : String(err), true);
       }
     });
 
-    // =========================================================================
-    // 4. PROFILE & SUBSCRIPTIONS / SOCIAL GRAPH HELPERS
-    // =========================================================================
     async function ensureUserProfile(user) {
       if (!user || !supabaseClient) return;
-      try {
-        const { data: existing, error } = await supabaseClient
-          .from('profiles')
-          .select('*')
-          .eq('id', user.id)
-          .maybeSingle();
+      const { data: existing } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .maybeSingle();
 
-        if (error) {
-          recordDiagnostic('Profile Fetch', error.message, true);
-          return;
-        }
-
-        if (existing) {
-          state.profile = existing;
-          return;
-        }
-
-        const fallbackUsername =
-          user.user_metadata?.username ||
-          (user.email ? user.email.split('@')[0] : 'Creator') + '_' + Math.floor(100 + Math.random() * 900);
-        const colors = ['#3b82f6', '#6366f1', '#0ea5e9', '#8b5cf6', '#10b981'];
-        const avatarColor = colors[Math.floor(Math.random() * colors.length)];
-
-        const { data: created, error: insertErr } = await supabaseClient
-          .from('profiles')
-          .insert({
-            id: user.id,
-            username: fallbackUsername,
-            avatar_color: avatarColor
-          })
-          .select()
-          .single();
-
-        if (insertErr) {
-          recordDiagnostic('Profile Create', insertErr.message, true);
-        } else if (created) {
-          state.profile = created;
-          recordDiagnostic('Profile Created', `Created profile for ${fallbackUsername}`, false);
-        }
-      } catch (err) {
-        recordDiagnostic('Profile Sync', err?.message || String(err), true);
+      if (existing) {
+        state.profile = existing;
+        return;
       }
+
+      const fallbackUsername =
+        (user.user_metadata && user.user_metadata.username) ||
+        (user.email ? user.email.split('@')[0] : 'Creator') + '_' + Math.floor(100 + Math.random() * 900);
+
+      const { data: created } = await supabaseClient
+        .from('profiles')
+        .insert({
+          id: user.id,
+          username: fallbackUsername,
+          avatar_color: '#3b82f6'
+        })
+        .select()
+        .single();
+
+      if (created) state.profile = created;
     }
 
     async function fetchUserSocialGraph() {
       if (!state.user || !supabaseClient) return;
-      try {
-        const [likesRes, subsRes] = await Promise.all([
-          supabaseClient.from('likes').select('video_id').eq('user_id', state.user.id),
-          supabaseClient
-            .from('subscriptions')
-            .select(`
-              following_id,
-              profiles:following_id (id, username, avatar_color, avatar_url, is_verified)
-            `)
-            .eq('follower_id', state.user.id)
-            .order('created_at', { ascending: false })
-        ]);
+      const [likesRes, commentLikesRes, subsRes] = await Promise.all([
+        supabaseClient.from('likes').select('video_id').eq('user_id', state.user.id),
+        supabaseClient.from('comment_likes').select('comment_id').eq('user_id', state.user.id),
+        supabaseClient.from('subscriptions').select('following_id, created_at').eq('follower_id', state.user.id).order('created_at', { ascending: false })
+      ]);
 
-        if (likesRes.error) {
-          recordDiagnostic('Fetch Likes', likesRes.error.message, true);
-        }
-        if (subsRes.error) {
-          recordDiagnostic('Fetch Subscriptions', subsRes.error.message, true);
-        }
-
+      if (!likesRes.error) {
         state.userLikes = new Set((likesRes.data || []).map(r => r.video_id));
-        const subRows = subsRes.data || [];
-        state.subscribedChannelIds = new Set(subRows.map(r => r.following_id));
-        state.subscribedChannels = subRows.map(r => r.profiles).filter(Boolean);
+      }
+      if (!commentLikesRes.error) {
+        state.userCommentLikes = new Set((commentLikesRes.data || []).map(r => r.comment_id));
+      }
+      if (!subsRes.error) {
+        const followingIds = (subsRes.data || []).map(r => r.following_id).filter(Boolean);
+        state.subscribedChannelIds = new Set(followingIds);
+        if (followingIds.length > 0) {
+          const { data: profs } = await supabaseClient
+            .from('profiles')
+            .select('id, username, avatar_color, avatar_url, is_verified')
+            .in('id', followingIds);
+          const map = new Map((profs || []).map(p => [p.id, p]));
+          state.subscribedChannels = followingIds.map(id => map.get(id) || { id, username: 'Creator', avatar_color: '#3b82f6' });
+        } else {
+          state.subscribedChannels = [];
+        }
         renderSidebarSubscriptions();
-      } catch (err) {
-        recordDiagnostic('Social Graph', err?.message || String(err), true);
       }
     }
 
     async function fetchSubscriberCount(channelId) {
       if (!channelId || !supabaseClient) return 0;
-      const { count, error } = await supabaseClient
+      const { count } = await supabaseClient
         .from('subscriptions')
         .select('*', { count: 'exact', head: true })
         .eq('following_id', channelId);
-
-      if (error) {
-        recordDiagnostic('Subscriber Count', error.message, true);
-        return 0;
-      }
       return count || 0;
     }
 
@@ -1324,31 +1193,21 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         return false;
       }
 
-      const isCurrentlySubscribed = state.subscribedChannelIds.has(channelId);
-      if (isCurrentlySubscribed) {
+      const isSubbed = state.subscribedChannelIds.has(channelId);
+      if (isSubbed) {
         state.subscribedChannelIds.delete(channelId);
         state.subscribedChannels = state.subscribedChannels.filter(c => c.id !== channelId);
         renderSidebarSubscriptions();
-        const { error } = await supabaseClient
-          .from('subscriptions')
-          .delete()
-          .match({ follower_id: state.user.id, following_id: channelId });
-        if (error) {
-          recordDiagnostic('Unsubscribe', error.message, true);
-          showToast('Could not unsubscribe.');
-          return false;
-        }
+        await supabaseClient.from('subscriptions').delete().match({ follower_id: state.user.id, following_id: channelId });
         showToast('Subscription removed');
         return false;
       } else {
         state.subscribedChannelIds.add(channelId);
-        const { error } = await supabaseClient
-          .from('subscriptions')
-          .insert({ follower_id: state.user.id, following_id: channelId });
+        const { error } = await supabaseClient.from('subscriptions').insert({ follower_id: state.user.id, following_id: channelId });
         if (error) {
           state.subscribedChannelIds.delete(channelId);
           recordDiagnostic('Subscribe', error.message, true);
-          showToast('Could not subscribe — run Setup SQL if table is missing.');
+          showToast('Could not subscribe.');
           return false;
         }
         await fetchUserSocialGraph();
@@ -1385,7 +1244,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }
 
       if (countBadge) countBadge.textContent = String(state.subscribedChannels.length);
-
       if (!state.subscribedChannels.length) {
         container.innerHTML = `<p class="px-3 py-1.5 text-xs text-slate-500">No subscriptions yet.</p>`;
         return;
@@ -1396,7 +1254,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         const avatar = ch.avatar_url
           ? `<img src="${escapeHtml(ch.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(name)}" />`
           : escapeHtml(name.charAt(0).toUpperCase());
-
         return `
           <button type="button" onclick="openChannelView('${ch.id}')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs sm:text-sm text-slate-300 hover:bg-night-900 hover:text-white transition text-left">
             <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0 overflow-hidden" style="background-color: ${ch.avatar_color || '#3b82f6'}">
@@ -1410,14 +1267,9 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function computeCreatorTotals(videosList) {
-      const list = Array.isArray(videosList) ? videosList : [];
       let totalViews = 0;
-      let totalLikes = 0;
-      for (const v of list) {
-        totalViews += Number(v.views || 0);
-        totalLikes += Array.isArray(v.likes) ? v.likes.length : 0;
-      }
-      return { totalViews, totalLikes };
+      for (const v of (videosList || [])) totalViews += Number(v.views || 0);
+      return { totalViews };
     }
 
     function updateAuthUI() {
@@ -1429,12 +1281,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         signInBtn.classList.add('hidden');
         userMenu.classList.remove('hidden');
 
-        const username = state.profile?.username || state.user.email?.split('@')[0] || 'Creator';
-        const color = state.profile?.avatar_color || '#3b82f6';
+        const username = (state.profile && state.profile.username) || (state.user.email ? state.user.email.split('@')[0] : 'Creator');
+        const color = (state.profile && state.profile.avatar_color) || '#3b82f6';
         const initial = username.charAt(0).toUpperCase();
 
         const navAvatar = document.getElementById('navUserAvatar');
-        if (state.profile?.avatar_url) {
+        if (state.profile && state.profile.avatar_url) {
           navAvatar.innerHTML = `<img src="${escapeHtml(state.profile.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(username)}" />`;
           navAvatar.style.backgroundColor = 'transparent';
         } else {
@@ -1442,10 +1294,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           navAvatar.style.backgroundColor = color;
         }
 
-        document.getElementById('dropdownUsername').innerHTML = `${escapeHtml(username)} ${renderVerifiedIcon(state.profile?.is_verified)}`;
+        document.getElementById('dropdownUsername').innerHTML = `${escapeHtml(username)} ${renderVerifiedIcon(state.profile && state.profile.is_verified)}`;
         document.getElementById('dropdownEmail').textContent = state.user.email || '';
 
-        if (state.profile?.avatar_url) {
+        if (state.profile && state.profile.avatar_url) {
           commentAvatar.innerHTML = `<img src="${escapeHtml(state.profile.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(username)}" />`;
           commentAvatar.style.backgroundColor = 'transparent';
         } else {
@@ -1457,7 +1309,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       } else {
         signInBtn.classList.remove('hidden');
         userMenu.classList.add('hidden');
-
         commentAvatar.textContent = '?';
         commentAvatar.style.backgroundColor = '#181f2e';
         commentAvatar.classList.add('text-slate-400');
@@ -1465,9 +1316,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }
     }
 
-    // =========================================================================
-    // 5. NAVIGATION, SORTING & FEED LOADING
-    // =========================================================================
     function navigateTo(route) {
       if (['studio', 'liked', 'subscriptions'].includes(route) && !state.user) {
         showToast('Please sign in to access this section.');
@@ -1483,11 +1331,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         if (player) player.pause();
         document.getElementById('watchView').classList.add('hidden');
       }
-
-      if (route !== 'channel') {
-        document.getElementById('channelView').classList.add('hidden');
-      }
-
+      if (route !== 'channel') document.getElementById('channelView').classList.add('hidden');
       if (route !== 'scroll') {
         pauseAllScrollVideos();
         document.getElementById('scrollView').classList.add('hidden');
@@ -1533,13 +1377,46 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
     function sortVideosList(videos, sortMode) {
       const copy = [...(videos || [])];
-      if (sortMode === 'popular') {
-        return copy.sort((a, b) => (b.views || 0) - (a.views || 0));
+      if (sortMode === 'longform') {
+        return copy
+          .filter(v => (v.video_type || 'longform') === 'longform')
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       }
-      if (sortMode === 'oldest') {
-        return copy.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-      }
+      if (sortMode === 'popular') return copy.sort((a, b) => (b.views || 0) - (a.views || 0));
+      if (sortMode === 'oldest') return copy.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
       return copy.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    }
+
+    async function fetchAllVideosWithFallback() {
+      const joinedRes = await supabaseClient
+        .from('videos')
+        .select(`
+          *,
+          profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
+          likes (user_id)
+        `)
+        .order('created_at', { ascending: false });
+
+      if (!joinedRes.error) return { data: joinedRes.data || [], error: null };
+
+      recordDiagnostic('Joined Feed Query Fallback', joinedRes.error.message, true);
+      const plainRes = await supabaseClient.from('videos').select('*').order('created_at', { ascending: false });
+      if (plainRes.error) return { data: [], error: plainRes.error };
+
+      const videos = plainRes.data || [];
+      const userIds = [...new Set(videos.map(v => v.user_id).filter(Boolean))];
+      let profileMap = new Map();
+      if (userIds.length > 0) {
+        const { data: profs } = await supabaseClient
+          .from('profiles')
+          .select('id, username, avatar_color, avatar_url, is_verified')
+          .in('id', userIds);
+        profileMap = new Map((profs || []).map(p => [p.id, p]));
+      }
+      return {
+        data: videos.map(v => ({ ...v, profiles: profileMap.get(v.user_id) || null, likes: [] })),
+        error: null
+      };
     }
 
     async function loadCurrentFeed() {
@@ -1554,24 +1431,11 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       emptyState.classList.add('hidden');
 
       try {
-        if (!supabaseClient) {
-          throw new Error('Supabase client is not initialized.');
-        }
-
-        const { data, error } = await supabaseClient
-          .from('videos')
-          .select(`
-            *,
-            profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
-            likes (user_id)
-          `)
-          .order('created_at', { ascending: false });
-
+        const { data, error } = await fetchAllVideosWithFallback();
         if (error) {
           updateDbBadge(false, 'SQL Setup Needed');
           document.getElementById('schemaNoticeDetail').textContent = error.message;
           document.getElementById('schemaNoticeBanner').classList.remove('hidden');
-          recordDiagnostic('Feed Query', error.message, true);
           loadingGrid.classList.add('hidden');
           emptyState.classList.remove('hidden');
           return;
@@ -1608,46 +1472,33 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           filtered = filtered.filter(v =>
             (v.title && v.title.toLowerCase().includes(q)) ||
             (v.description && v.description.toLowerCase().includes(q)) ||
-            (v.profiles?.username && v.profiles.username.toLowerCase().includes(q))
+            (v.profiles && v.profiles.username && v.profiles.username.toLowerCase().includes(q))
           );
         }
 
         filtered = sortVideosList(filtered, state.feedSort);
-
         loadingGrid.classList.add('hidden');
 
         if (filtered.length === 0) {
           emptyState.classList.remove('hidden');
-          if (state.currentRoute === 'subscriptions') {
-            document.getElementById('emptyStateTitle').textContent = 'No subscription videos yet';
-            document.getElementById('emptyStateDesc').textContent = 'Subscribe to creators on any video or channel page to see their uploads here.';
-          } else {
-            document.getElementById('emptyStateTitle').textContent = state.searchQuery ? 'No results found' : 'No videos yet';
-            document.getElementById('emptyStateDesc').textContent = state.searchQuery
-              ? `No videos matched "${state.searchQuery}".`
-              : 'Upload a video to Solara Share to get started.';
-          }
           return;
         }
 
         videosGrid.classList.remove('hidden');
         videosGrid.innerHTML = filtered.map(v => renderVideoCard(v)).join('');
       } catch (err) {
-        const msg = err?.message || String(err);
-        recordDiagnostic('Feed Error', msg, true);
-        updateDbBadge(false, 'Connection Issue');
-        document.getElementById('schemaNoticeDetail').textContent = msg;
-        document.getElementById('schemaNoticeBanner').classList.remove('hidden');
+        recordDiagnostic('Feed Error', (err && err.message) ? err.message : String(err), true);
         loadingGrid.classList.add('hidden');
         emptyState.classList.remove('hidden');
       }
     }
 
     function renderVideoCard(video) {
-      const creatorName = video.profiles?.username || 'Solara Creator';
-      const avatarColor = video.profiles?.avatar_color || '#3b82f6';
-      const avatarUrl = video.profiles?.avatar_url;
-      const isVerified = video.profiles?.is_verified;
+      const creatorName = (video.profiles && video.profiles.username) || 'Solara Creator';
+      const avatarColor = (video.profiles && video.profiles.avatar_color) || '#3b82f6';
+      const avatarUrl = video.profiles && video.profiles.avatar_url;
+      const isVerified = video.profiles && video.profiles.is_verified;
+      const isShort = (video.video_type || 'longform') === 'short';
       const initial = creatorName.charAt(0).toUpperCase();
       const views = formatCount(video.views || 0);
       const timeAgo = formatTimeAgo(video.created_at);
@@ -1666,6 +1517,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         <article class="group cursor-pointer flex flex-col" onclick="openWatchView('${video.id}')">
           <div class="relative aspect-video rounded-xl overflow-hidden bg-night-900">
             ${thumbHtml}
+            ${isShort ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-[10px] font-bold uppercase tracking-wider text-starlight-400">Short</span>` : ''}
           </div>
 
           <div class="flex gap-3 pt-3">
@@ -1688,11 +1540,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     // =========================================================================
-    // 6. WATCH VIDEO VIEW, PLAYER CONTROLS & COMMENTS
+    // WATCH VIEW, VIDEO TYPE & THREADED / PINNED / HEARTED / LIKED COMMENTS
     // =========================================================================
     async function openWatchView(videoId, skipViewRecord = false) {
       state.currentRoute = 'watch';
       state.hasRecordedViewForCurrentVideo = skipViewRecord;
+      state.activeReplyCommentId = null;
       closeMobileSidebar();
 
       document.getElementById('feedView').classList.add('hidden');
@@ -1704,7 +1557,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       try {
-        const { data: video, error } = await supabaseClient
+        let video = null;
+        const { data: joinedVid, error } = await supabaseClient
           .from('videos')
           .select(`
             *,
@@ -1714,43 +1568,51 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           .eq('id', videoId)
           .single();
 
-        if (error || !video) {
-          recordDiagnostic('Open Watch', error?.message || 'Video not found.', true);
+        if (!error && joinedVid) video = joinedVid;
+        else video = state.allVideos.find(v => v.id === videoId) || null;
+
+        if (!video) {
           showToast('Video not found.');
           navigateTo('home');
           return;
         }
 
         state.currentVideo = video;
+        const videoType = video.video_type || 'longform';
 
         const player = document.getElementById('mainVideoPlayer');
         player.src = video.video_url;
         player.playbackRate = state.playbackSpeeds[state.speedIndex];
 
+        document.getElementById('watchVideoTypeBadge').textContent = videoType === 'short' ? 'Short' : 'Longform';
+        document.getElementById('toggleVideoTypeLabel').textContent = videoType === 'short' ? 'Switch to Longform' : 'Switch to Short';
         document.getElementById('watchVideoTitle').textContent = video.title;
         document.getElementById('watchViewsText').textContent = `${formatCount(video.views || 0)} views`;
         document.getElementById('watchDateText').textContent = formatTimeAgo(video.created_at);
         document.getElementById('watchDescriptionText').textContent = video.description || 'No description provided.';
 
-        const creatorName = video.profiles?.username || 'Solara Creator';
-        const avatarColor = video.profiles?.avatar_color || '#3b82f6';
+        const creatorName = (video.profiles && video.profiles.username) || 'Solara Creator';
+        const avatarColor = (video.profiles && video.profiles.avatar_color) || '#3b82f6';
         const avatarEl = document.getElementById('watchCreatorAvatar');
-        if (video.profiles?.avatar_url) {
+        if (video.profiles && video.profiles.avatar_url) {
           avatarEl.innerHTML = `<img src="${escapeHtml(video.profiles.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(creatorName)}" />`;
           avatarEl.style.backgroundColor = 'transparent';
         } else {
           avatarEl.textContent = creatorName.charAt(0).toUpperCase();
           avatarEl.style.backgroundColor = avatarColor;
         }
-        document.getElementById('watchCreatorName').innerHTML = `<span>${escapeHtml(creatorName)}</span> ${renderVerifiedIcon(video.profiles?.is_verified)}`;
+        document.getElementById('watchCreatorName').innerHTML = `<span>${escapeHtml(creatorName)}</span> ${renderVerifiedIcon(video.profiles && video.profiles.is_verified)}`;
 
         const subCount = await fetchSubscriberCount(video.user_id);
         document.getElementById('watchCreatorStats').textContent =
           `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
 
         const isOwnChannel = state.user && state.user.id === video.user_id;
-        const isSubscribed = state.subscribedChannelIds.has(video.user_id);
-        updateSubscribeButtonStyle(document.getElementById('watchSubscribeBtn'), isSubscribed, isOwnChannel);
+        updateSubscribeButtonStyle(
+          document.getElementById('watchSubscribeBtn'),
+          state.subscribedChannelIds.has(video.user_id),
+          isOwnChannel
+        );
 
         updateLikeUI(video);
 
@@ -1762,21 +1624,44 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           creatorPanel.classList.add('hidden');
         }
 
-        await Promise.all([
-          loadComments(video.id),
-          loadRecommendedVideos(video.id)
-        ]);
+        await Promise.all([loadComments(video.id), loadRecommendedVideos(video.id)]);
       } catch (err) {
-        recordDiagnostic('Watch View Error', err?.message || String(err), true);
+        recordDiagnostic('Watch View Error', (err && err.message) ? err.message : String(err), true);
       }
+    }
+
+    async function toggleCurrentVideoType() {
+      if (!state.currentVideo || !state.user || state.currentVideo.user_id !== state.user.id) return;
+      const nextType = (state.currentVideo.video_type || 'longform') === 'short' ? 'longform' : 'short';
+      const { error } = await supabaseClient
+        .from('videos')
+        .update({ video_type: nextType })
+        .eq('id', state.currentVideo.id);
+
+      if (error) {
+        recordDiagnostic('Toggle Video Type', error.message, true);
+        showToast('Could not update video type — run SQL migration first.');
+        return;
+      }
+
+      state.currentVideo.video_type = nextType;
+      const target = state.allVideos.find(v => v.id === state.currentVideo.id);
+      if (target) target.video_type = nextType;
+
+      document.getElementById('watchVideoTypeBadge').textContent = nextType === 'short' ? 'Short' : 'Longform';
+      document.getElementById('toggleVideoTypeLabel').textContent = nextType === 'short' ? 'Switch to Longform' : 'Switch to Short';
+      showToast(`Set video to ${nextType === 'short' ? 'Short' : 'Longform'}`);
     }
 
     async function toggleSubscribeCurrentCreator() {
       if (!state.currentVideo) return;
       const creatorId = state.currentVideo.user_id;
       const nowSubscribed = await toggleSubscription(creatorId);
-      const isOwnChannel = state.user && state.user.id === creatorId;
-      updateSubscribeButtonStyle(document.getElementById('watchSubscribeBtn'), nowSubscribed, isOwnChannel);
+      updateSubscribeButtonStyle(
+        document.getElementById('watchSubscribeBtn'),
+        nowSubscribed,
+        state.user && state.user.id === creatorId
+      );
       const subCount = await fetchSubscriberCount(creatorId);
       document.getElementById('watchCreatorStats').textContent =
         `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
@@ -1792,12 +1677,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function handleVideoEnded() {
-      const autoplayEnabled = document.getElementById('autoplayNextToggle')?.checked;
-      if (!autoplayEnabled || !state.currentVideo) return;
+      const autoplayEl = document.getElementById('autoplayNextToggle');
+      if (!autoplayEl || !autoplayEl.checked || !state.currentVideo) return;
       const nextVideo = state.allVideos.find(v => v.id !== state.currentVideo.id);
-      if (nextVideo) {
-        openWatchView(nextVideo.id);
-      }
+      if (nextVideo) openWatchView(nextVideo.id);
     }
 
     function cyclePlaybackSpeed() {
@@ -1809,8 +1692,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function toggleTheaterMode() {
-      const watchView = document.getElementById('watchView');
-      const grid = watchView.querySelector('.grid');
+      const grid = document.getElementById('watchView').querySelector('.grid');
+      if (!grid) return;
       grid.classList.toggle('xl:grid-cols-3');
       grid.classList.toggle('xl:grid-cols-1');
     }
@@ -1820,22 +1703,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const player = document.getElementById('mainVideoPlayer');
       try {
         if (!document.fullscreenElement) {
-          if (container.requestFullscreen) {
-            await container.requestFullscreen();
-          } else if (player.webkitEnterFullscreen) {
-            player.webkitEnterFullscreen();
-          }
+          if (container && container.requestFullscreen) await container.requestFullscreen();
+          else if (player && player.webkitEnterFullscreen) player.webkitEnterFullscreen();
         } else {
           await document.exitFullscreen();
         }
-      } catch (err) {
-        console.warn('Fullscreen toggle issue:', err);
-      }
+      } catch (_err) {}
     }
 
     document.addEventListener('keydown', (e) => {
       if (state.currentRoute !== 'watch') return;
-      const activeTag = document.activeElement?.tagName;
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
       if (['INPUT', 'TEXTAREA'].includes(activeTag)) return;
       if (e.key.toLowerCase() === 'f') {
         e.preventDefault();
@@ -1848,12 +1726,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const isLiked = state.user ? likesArr.some(l => l.user_id === state.user.id) || state.userLikes.has(video.id) : false;
       const icon = document.getElementById('likeVideoIcon');
       document.getElementById('likeVideoCount').textContent = formatCount(likesArr.length);
-
-      if (isLiked) {
-        icon.className = 'fa-solid fa-thumbs-up text-starlight-400';
-      } else {
-        icon.className = 'fa-regular fa-thumbs-up';
-      }
+      icon.className = isLiked ? 'fa-solid fa-thumbs-up text-starlight-400' : 'fa-regular fa-thumbs-up';
     }
 
     async function toggleLikeVideo() {
@@ -1884,26 +1757,21 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     async function loadRecommendedVideos(excludeVideoId) {
       const list = document.getElementById('recommendedVideosList');
       const candidates = state.allVideos.filter(v => v.id !== excludeVideoId).slice(0, 12);
-
-      if (candidates.length === 0) {
+      if (!candidates.length) {
         list.innerHTML = `<p class="text-xs text-slate-500 px-1">No other videos available yet.</p>`;
         return;
       }
-
       list.innerHTML = candidates.map(v => {
-        const creator = v.profiles?.username || 'Solara Creator';
+        const creator = (v.profiles && v.profiles.username) || 'Solara Creator';
         const thumb = v.thumbnail_url
           ? `<img src="${escapeHtml(v.thumbnail_url)}" class="w-full h-full object-cover" alt="${escapeHtml(v.title)}" onerror="this.onerror=null;this.src='https://placehold.co/320x180/121722/60a5fa?text=Video';" />`
           : `<div class="w-full h-full bg-night-850 flex items-center justify-center text-starlight-400"><i class="fa-solid fa-play"></i></div>`;
-
         return `
           <div onclick="openWatchView('${v.id}')" class="flex gap-2.5 rounded-xl hover:bg-night-900/80 p-1.5 cursor-pointer transition">
-            <div class="w-40 aspect-video rounded-lg overflow-hidden bg-night-900 shrink-0">
-              ${thumb}
-            </div>
+            <div class="w-40 aspect-video rounded-lg overflow-hidden bg-night-900 shrink-0">${thumb}</div>
             <div class="min-w-0 flex-1">
               <h4 class="text-xs sm:text-sm font-semibold text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</h4>
-              <p class="text-xs text-slate-400 mt-1 truncate flex items-center gap-1">${escapeHtml(creator)} ${renderVerifiedIcon(v.profiles?.is_verified)}</p>
+              <p class="text-xs text-slate-400 mt-1 truncate flex items-center gap-1">${escapeHtml(creator)} ${renderVerifiedIcon(v.profiles && v.profiles.is_verified)}</p>
               <p class="text-xs text-slate-400 mt-0.5">${formatCount(v.views || 0)} views • ${formatTimeAgo(v.created_at)}</p>
             </div>
           </div>
@@ -1911,9 +1779,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }).join('');
     }
 
-    // =========================================================================
-    // 7. COMMENTS & BANNED WORDS FILTERING
-    // =========================================================================
+    // Threaded Comments + Comment Likes + Creator Pin + Creator Heart
     async function loadComments(videoId) {
       const listEl = document.getElementById('commentsList');
       const countBadge = document.getElementById('commentCountBadge');
@@ -1922,57 +1788,215 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         .from('comments')
         .select(`
           *,
-          profiles:user_id (id, username, avatar_color, avatar_url, is_verified)
+          profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
+          comment_likes (user_id)
         `)
         .eq('video_id', videoId)
         .order('created_at', { ascending: false });
 
       if (error) {
-        listEl.innerHTML = `<p class="text-xs text-slate-500">Could not load comments.</p>`;
+        recordDiagnostic('Load Comments', error.message, true);
+        listEl.innerHTML = `<p class="text-xs text-slate-500">Could not load comments — run SQL migration first.</p>`;
         return;
       }
 
       const rows = comments || [];
       countBadge.textContent = String(rows.length);
 
-      if (rows.length === 0) {
+      if (!rows.length) {
         listEl.innerHTML = `<p class="text-xs text-slate-500 py-2">No comments yet.</p>`;
         return;
       }
 
-      listEl.innerHTML = rows.map(c => {
-        const authorName = c.profiles?.username || 'Viewer';
-        const color = c.profiles?.avatar_color || '#3b82f6';
-        const avatarContent = c.profiles?.avatar_url
-          ? `<img src="${escapeHtml(c.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(authorName)}" />`
-          : escapeHtml(authorName.charAt(0).toUpperCase());
-        const canDelete = state.user && (state.user.id === c.user_id || state.user.id === state.currentVideo?.user_id);
+      const topLevel = rows
+        .filter(c => !c.parent_id)
+        .sort((a, b) => {
+          if (Boolean(a.is_pinned) !== Boolean(b.is_pinned)) return a.is_pinned ? -1 : 1;
+          return new Date(b.created_at) - new Date(a.created_at);
+        });
+
+      const repliesByParent = new Map();
+      for (const c of rows) {
+        if (c.parent_id) {
+          const arr = repliesByParent.get(c.parent_id) || [];
+          arr.push(c);
+          repliesByParent.set(c.parent_id, arr);
+        }
+      }
+      for (const arr of repliesByParent.values()) {
+        arr.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+      }
+
+      const videoOwnerId = state.currentVideo ? state.currentVideo.user_id : null;
+      const isVideoOwner = Boolean(state.user && videoOwnerId && state.user.id === videoOwnerId);
+      const ownerProfile = (state.currentVideo && state.currentVideo.profiles) || null;
+
+      listEl.innerHTML = topLevel.map(comment => {
+        const childReplies = repliesByParent.get(comment.id) || [];
+        return renderCommentThreadItem(comment, childReplies, { isVideoOwner, videoOwnerId, ownerProfile });
+      }).join('');
+    }
+
+    function renderCommentThreadItem(comment, replies, ctx) {
+      const { isVideoOwner, videoOwnerId, ownerProfile } = ctx;
+      const authorName = (comment.profiles && comment.profiles.username) || 'Viewer';
+      const color = (comment.profiles && comment.profiles.avatar_color) || '#3b82f6';
+      const avatarContent = (comment.profiles && comment.profiles.avatar_url)
+        ? `<img src="${escapeHtml(comment.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(authorName)}" />`
+        : escapeHtml(authorName.charAt(0).toUpperCase());
+
+      const commentLikes = Array.isArray(comment.comment_likes) ? comment.comment_likes : [];
+      const isLiked = state.user
+        ? commentLikes.some(l => l.user_id === state.user.id) || state.userCommentLikes.has(comment.id)
+        : false;
+      const canDelete = state.user && (state.user.id === comment.user_id || state.user.id === videoOwnerId);
+      const isReplyFormOpen = state.activeReplyCommentId === comment.id;
+
+      const ownerAvatarHtml = ownerProfile && ownerProfile.avatar_url
+        ? `<img src="${escapeHtml(ownerProfile.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="Creator" />`
+        : `<i class="fa-solid fa-heart text-[9px] text-rose-400"></i>`;
+
+      const repliesHtml = (replies || []).map(r => {
+        const rAuthor = (r.profiles && r.profiles.username) || 'Viewer';
+        const rColor = (r.profiles && r.profiles.avatar_color) || '#3b82f6';
+        const rAvatar = (r.profiles && r.profiles.avatar_url)
+          ? `<img src="${escapeHtml(r.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(rAuthor)}" />`
+          : escapeHtml(rAuthor.charAt(0).toUpperCase());
+        const rLikes = Array.isArray(r.comment_likes) ? r.comment_likes : [];
+        const rLiked = state.user
+          ? rLikes.some(l => l.user_id === state.user.id) || state.userCommentLikes.has(r.id)
+          : false;
+        const rCanDel = state.user && (state.user.id === r.user_id || state.user.id === videoOwnerId);
 
         return `
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-start gap-3 min-w-0">
-              <div onclick="openChannelView('${c.user_id}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${color}">
-                ${avatarContent}
+          <div class="flex items-start justify-between gap-2.5 pl-3 border-l border-night-700">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div onclick="openChannelView('${r.user_id}')" class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${rColor}">
+                ${rAvatar}
               </div>
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span onclick="openChannelView('${c.user_id}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(authorName)} ${renderVerifiedIcon(c.profiles?.is_verified)}</span>
-                  <span class="text-[11px] text-slate-400">${formatTimeAgo(c.created_at)}</span>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span onclick="openChannelView('${r.user_id}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(rAuthor)} ${renderVerifiedIcon(r.profiles && r.profiles.is_verified)}</span>
+                  <span class="text-[11px] text-slate-400">${formatTimeAgo(r.created_at)}</span>
+                  ${r.is_hearted ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-semibold"><i class="fa-solid fa-heart"></i> Creator</span>` : ''}
                 </div>
-                <p class="text-sm text-slate-200 mt-1 break-words">${escapeHtml(c.content)}</p>
+                <p class="text-xs sm:text-sm text-slate-200 mt-0.5 break-words">${escapeHtml(r.content)}</p>
+                <div class="flex items-center gap-3 mt-1.5 text-xs text-slate-400">
+                  <button type="button" onclick="toggleCommentLike('${r.id}')" class="inline-flex items-center gap-1 hover:text-white transition">
+                    <i class="${rLiked ? 'fa-solid text-starlight-400' : 'fa-regular'} fa-thumbs-up"></i>
+                    <span>${formatCount(rLikes.length)}</span>
+                  </button>
+                  ${isVideoOwner ? `
+                    <button type="button" onclick="toggleCommentHeart('${r.id}', ${Boolean(r.is_hearted)})" class="inline-flex items-center gap-1 hover:text-rose-400 transition" title="Heart reply">
+                      <i class="${r.is_hearted ? 'fa-solid text-rose-400' : 'fa-regular'} fa-heart"></i>
+                    </button>
+                  ` : ''}
+                </div>
               </div>
             </div>
-            ${canDelete ? `
-              <button type="button" onclick="deleteComment('${c.id}')" title="Delete Comment" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-full hover:bg-night-850 transition shrink-0">
+            ${rCanDel ? `
+              <button type="button" onclick="deleteComment('${r.id}')" title="Delete Reply" class="text-slate-500 hover:text-rose-400 p-1 rounded-full hover:bg-night-850 transition shrink-0">
                 <i class="fa-solid fa-trash text-xs"></i>
               </button>
             ` : ''}
           </div>
         `;
       }).join('');
+
+      return `
+        <div class="space-y-2.5">
+          ${comment.is_pinned ? `
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-300">
+              <i class="fa-solid fa-thumbtack text-starlight-400 text-[10px]"></i>
+              <span>Pinned by creator</span>
+            </div>
+          ` : ''}
+
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div onclick="openChannelView('${comment.user_id}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${color}">
+                ${avatarContent}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span onclick="openChannelView('${comment.user_id}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(authorName)} ${renderVerifiedIcon(comment.profiles && comment.profiles.is_verified)}</span>
+                  <span class="text-[11px] text-slate-400">${formatTimeAgo(comment.created_at)}</span>
+                </div>
+                <p class="text-sm text-slate-200 mt-1 break-words">${escapeHtml(comment.content)}</p>
+
+                <div class="flex items-center gap-3.5 mt-2 text-xs text-slate-400">
+                  <button type="button" onclick="toggleCommentLike('${comment.id}')" class="inline-flex items-center gap-1 hover:text-white transition">
+                    <i class="${isLiked ? 'fa-solid text-starlight-400' : 'fa-regular'} fa-thumbs-up"></i>
+                    <span>${formatCount(commentLikes.length)}</span>
+                  </button>
+
+                  ${comment.is_hearted ? `
+                    <span class="relative inline-flex items-center justify-center w-5 h-5 rounded-full bg-night-850 border border-rose-500/40 overflow-hidden" title="Loved by creator">
+                      ${ownerAvatarHtml}
+                      <span class="sr-only">Loved by creator</span>
+                    </span>
+                  ` : ''}
+
+                  <button type="button" onclick="openReplyBox('${comment.id}')" class="hover:text-white font-medium transition">
+                    Reply
+                  </button>
+
+                  ${isVideoOwner ? `
+                    <button type="button" onclick="toggleCommentHeart('${comment.id}', ${Boolean(comment.is_hearted)})" class="inline-flex items-center gap-1 hover:text-rose-400 transition" title="${comment.is_hearted ? 'Remove creator heart' : 'Heart comment'}">
+                      <i class="${comment.is_hearted ? 'fa-solid text-rose-400' : 'fa-regular'} fa-heart"></i>
+                    </button>
+                    <button type="button" onclick="toggleCommentPin('${comment.id}', ${Boolean(comment.is_pinned)})" class="inline-flex items-center gap-1 hover:text-starlight-400 transition" title="${comment.is_pinned ? 'Unpin comment' : 'Pin comment'}">
+                      <i class="fa-solid fa-thumbtack ${comment.is_pinned ? 'text-starlight-400' : ''}"></i>
+                      <span>${comment.is_pinned ? 'Unpin' : 'Pin'}</span>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+
+            ${canDelete ? `
+              <button type="button" onclick="deleteComment('${comment.id}')" title="Delete Comment" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-full hover:bg-night-850 transition shrink-0">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            ` : ''}
+          </div>
+
+          ${isReplyFormOpen ? `
+            <form onsubmit="submitComment(event, '${comment.id}')" class="ml-12 flex items-center gap-2">
+              <input
+                id="replyInput-${comment.id}"
+                type="text"
+                required
+                placeholder="Write a reply..."
+                class="flex-1 bg-night-950 border border-night-700 focus:border-starlight-500 rounded-full px-3.5 py-1.5 text-xs text-white outline-none"
+              />
+              <button type="button" onclick="openReplyBox(null)" class="px-3 py-1.5 rounded-full text-xs text-slate-400 hover:text-white">Cancel</button>
+              <button type="submit" class="px-3.5 py-1.5 rounded-full night-btn text-white font-semibold text-xs">Reply</button>
+            </form>
+          ` : ''}
+
+          ${replies.length > 0 ? `<div class="ml-9 space-y-2.5 pt-1">${repliesHtml}</div>` : ''}
+        </div>
+      `;
     }
 
-    async function submitComment(e) {
+    function openReplyBox(commentId) {
+      if (commentId && !state.user) {
+        showToast('Sign in to reply to comments.');
+        openAuthModal('login');
+        return;
+      }
+      state.activeReplyCommentId = commentId;
+      if (state.currentVideo) loadComments(state.currentVideo.id);
+      if (commentId) {
+        setTimeout(() => {
+          const el = document.getElementById(`replyInput-${commentId}`);
+          if (el) el.focus();
+        }, 40);
+      }
+    }
+
+    async function submitComment(e, parentId = null) {
       e.preventDefault();
       if (!state.user) {
         showToast('Please sign in to comment.');
@@ -1981,9 +2005,11 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }
       if (!state.currentVideo) return;
 
-      const input = document.getElementById('commentInput');
+      const input = parentId
+        ? document.getElementById(`replyInput-${parentId}`)
+        : document.getElementById('commentInput');
       const errEl = document.getElementById('commentFilterError');
-      const text = input.value.trim();
+      const text = input ? input.value.trim() : '';
       if (!text) return;
 
       const banned = Array.isArray(state.currentVideo.banned_words) ? state.currentVideo.banned_words : [];
@@ -1997,19 +2023,75 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }
 
       errEl.classList.add('hidden');
-      const { error } = await supabaseClient.from('comments').insert({
+      const payload = {
         video_id: state.currentVideo.id,
         user_id: state.user.id,
         content: text
-      });
+      };
+      if (parentId) payload.parent_id = parentId;
 
+      const { error } = await supabaseClient.from('comments').insert(payload);
       if (error) {
         recordDiagnostic('Post Comment', error.message, true);
-        showToast('Failed to post comment.');
+        showToast('Failed to post comment — run SQL migration if replying.');
         return;
       }
 
       input.value = '';
+      state.activeReplyCommentId = null;
+      await loadComments(state.currentVideo.id);
+    }
+
+    async function toggleCommentLike(commentId) {
+      if (!state.user) {
+        showToast('Sign in to like comments.');
+        openAuthModal('login');
+        return;
+      }
+      const already = state.userCommentLikes.has(commentId);
+      if (already) {
+        state.userCommentLikes.delete(commentId);
+        await supabaseClient.from('comment_likes').delete().match({ user_id: state.user.id, comment_id: commentId });
+      } else {
+        state.userCommentLikes.add(commentId);
+        const { error } = await supabaseClient.from('comment_likes').insert({ user_id: state.user.id, comment_id: commentId });
+        if (error) {
+          state.userCommentLikes.delete(commentId);
+          showToast('Could not like comment — run SQL migration first.');
+          return;
+        }
+      }
+      if (state.currentVideo) await loadComments(state.currentVideo.id);
+    }
+
+    async function toggleCommentPin(commentId, currentPinned) {
+      if (!state.user || !state.currentVideo || state.currentVideo.user_id !== state.user.id) return;
+      if (!currentPinned) {
+        await supabaseClient.from('comments').update({ is_pinned: false }).eq('video_id', state.currentVideo.id);
+      }
+      const { error } = await supabaseClient
+        .from('comments')
+        .update({ is_pinned: !currentPinned })
+        .eq('id', commentId);
+      if (error) {
+        showToast('Could not pin comment — run SQL migration first.');
+        return;
+      }
+      showToast(!currentPinned ? 'Comment pinned' : 'Comment unpinned');
+      await loadComments(state.currentVideo.id);
+    }
+
+    async function toggleCommentHeart(commentId, currentHearted) {
+      if (!state.user || !state.currentVideo || state.currentVideo.user_id !== state.user.id) return;
+      const { error } = await supabaseClient
+        .from('comments')
+        .update({ is_hearted: !currentHearted })
+        .eq('id', commentId);
+      if (error) {
+        showToast('Could not heart comment — run SQL migration first.');
+        return;
+      }
+      showToast(!currentHearted ? 'Creator heart added' : 'Creator heart removed');
       await loadComments(state.currentVideo.id);
     }
 
@@ -2023,7 +2105,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
     function renderBannedWordsChips(words) {
       const container = document.getElementById('bannedWordsChips');
-      if (!words || words.length === 0) {
+      if (!words || !words.length) {
         container.innerHTML = `<span class="text-xs text-slate-500">No blocked words set.</span>`;
         return;
       }
@@ -2042,14 +2124,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const input = document.getElementById('bannedWordInput');
       const word = input.value.trim();
       if (!word) return;
-
       const current = Array.isArray(state.currentVideo.banned_words) ? [...state.currentVideo.banned_words] : [];
       if (!current.some(x => x.toLowerCase() === word.toLowerCase())) {
         current.push(word);
-        const { error } = await supabaseClient
-          .from('videos')
-          .update({ banned_words: current })
-          .eq('id', state.currentVideo.id);
+        const { error } = await supabaseClient.from('videos').update({ banned_words: current }).eq('id', state.currentVideo.id);
         if (!error) {
           state.currentVideo.banned_words = current;
           renderBannedWordsChips(current);
@@ -2062,10 +2140,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     async function removeBannedWord(wordToRemove) {
       if (!state.currentVideo || !state.user || state.currentVideo.user_id !== state.user.id) return;
       const updated = (state.currentVideo.banned_words || []).filter(w => w !== wordToRemove);
-      const { error } = await supabaseClient
-        .from('videos')
-        .update({ banned_words: updated })
-        .eq('id', state.currentVideo.id);
+      const { error } = await supabaseClient.from('videos').update({ banned_words: updated }).eq('id', state.currentVideo.id);
       if (!error) {
         state.currentVideo.banned_words = updated;
         renderBannedWordsChips(updated);
@@ -2074,15 +2149,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     // =========================================================================
-    // 8. VIDEO UPLOAD & DELETE
+    // UPLOAD & DELETE
     // =========================================================================
-    function openUploadModal() {
+    function openUploadModal(defaultType = 'longform') {
       if (!state.user) {
         showToast('Please sign in to upload videos.');
         openAuthModal('login');
         return;
       }
       document.getElementById('uploadForm').reset();
+      const radio = document.querySelector(`input[name="videoTypeRadio"][value="${defaultType === 'short' ? 'short' : 'longform'}"]`);
+      if (radio) radio.checked = true;
       document.getElementById('uploadProgressBox').classList.add('hidden');
       document.getElementById('uploadErrorBox').classList.add('hidden');
       state.autoCapturedThumbnailBlob = null;
@@ -2093,7 +2170,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const file = e.target.files[0];
       if (!file) return;
       state.autoCapturedThumbnailBlob = null;
-
       const tempVideo = document.createElement('video');
       tempVideo.preload = 'metadata';
       tempVideo.muted = true;
@@ -2106,11 +2182,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           const canvas = document.createElement('canvas');
           canvas.width = tempVideo.videoWidth || 640;
           canvas.height = tempVideo.videoHeight || 360;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
-          canvas.toBlob(blob => {
-            if (blob) state.autoCapturedThumbnailBlob = blob;
-          }, 'image/jpeg', 0.82);
+          canvas.getContext('2d').drawImage(tempVideo, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => { if (blob) state.autoCapturedThumbnailBlob = blob; }, 'image/jpeg', 0.82);
         } catch (_err) {}
         URL.revokeObjectURL(tempVideo.src);
       };
@@ -2119,9 +2192,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     async function handleVideoUpload(e) {
       e.preventDefault();
       if (!state.user) return;
-
       await ensureUserProfile(state.user);
 
+      const selectedRadio = document.querySelector('input[name="videoTypeRadio"]:checked');
+      const videoType = (selectedRadio && selectedRadio.value === 'short') ? 'short' : 'longform';
       const videoFile = document.getElementById('videoFileInput').files[0];
       const title = document.getElementById('videoTitleInput').value.trim();
       const description = document.getElementById('videoDescInput').value.trim();
@@ -2136,7 +2210,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const publishBtn = document.getElementById('publishVideoBtn');
 
       if (!videoFile || !title) return;
-
       errBox.classList.add('hidden');
       progressBox.classList.remove('hidden');
       publishBtn.disabled = true;
@@ -2151,12 +2224,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         setProg(20, 'Uploading video...');
         const ext = videoFile.name.split('.').pop() || 'mp4';
         const videoPath = `${state.user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-        const { error: vidUpErr } = await supabaseClient.storage
-          .from('videos')
-          .upload(videoPath, videoFile, { cacheControl: '3600', upsert: false });
+        const { error: vidUpErr } = await supabaseClient.storage.from('videos').upload(videoPath, videoFile, { cacheControl: '3600', upsert: false });
         if (vidUpErr) throw vidUpErr;
-
         const videoUrl = supabaseClient.storage.from('videos').getPublicUrl(videoPath).data.publicUrl;
 
         setProg(60, 'Processing thumbnail...');
@@ -2165,23 +2234,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         if (thumbToUpload) {
           const thumbExt = customThumbFile ? (customThumbFile.name.split('.').pop() || 'jpg') : 'jpg';
           const thumbPath = `${state.user.id}/${Date.now()}_thumb.${thumbExt}`;
-          const { error: thumbErr } = await supabaseClient.storage
-            .from('thumbnails')
-            .upload(thumbPath, thumbToUpload, { cacheControl: '3600', upsert: true });
-          if (!thumbErr) {
-            thumbnailUrl = supabaseClient.storage.from('thumbnails').getPublicUrl(thumbPath).data.publicUrl;
-          }
+          const { error: thumbErr } = await supabaseClient.storage.from('thumbnails').upload(thumbPath, thumbToUpload, { cacheControl: '3600', upsert: true });
+          if (!thumbErr) thumbnailUrl = supabaseClient.storage.from('thumbnails').getPublicUrl(thumbPath).data.publicUrl;
         }
 
         setProg(85, 'Publishing...');
-        const bannedWords = bannedRaw
-          ? bannedRaw.split(',').map(s => s.trim()).filter(Boolean)
-          : [];
-
+        const bannedWords = bannedRaw ? bannedRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
         const { error: insertErr } = await supabaseClient.from('videos').insert({
           user_id: state.user.id,
           title,
           description,
+          video_type: videoType,
           video_url: videoUrl,
           thumbnail_url: thumbnailUrl,
           banned_words: bannedWords
@@ -2190,11 +2253,11 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
         setProg(100, 'Done!');
         closeModal('uploadModal');
-        showToast('Video published!');
-        navigateTo('home');
+        showToast(`${videoType === 'short' ? 'Short' : 'Longform video'} published!`);
+        navigateTo(videoType === 'short' ? 'scroll' : 'home');
       } catch (err) {
-        recordDiagnostic('Video Upload', err?.message || String(err), true);
-        errBox.textContent = `Upload failed: ${err.message}. Make sure you ran the Setup SQL script in Supabase.`;
+        recordDiagnostic('Video Upload', (err && err.message) ? err.message : String(err), true);
+        errBox.textContent = `Upload failed: ${err.message}. Run the SQL migration if video_type is missing.`;
         errBox.classList.remove('hidden');
       } finally {
         publishBtn.disabled = false;
@@ -2210,7 +2273,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const btn = document.getElementById('confirmDeleteBtn');
       btn.disabled = true;
       btn.textContent = 'Deleting...';
-
       try {
         const { error } = await supabaseClient.from('videos').delete().eq('id', state.currentVideo.id);
         if (error) throw error;
@@ -2218,7 +2280,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         showToast('Video deleted');
         navigateTo('home');
       } catch (err) {
-        recordDiagnostic('Delete Video', err?.message || String(err), true);
         showToast(`Could not delete video: ${err.message}`);
       } finally {
         btn.disabled = false;
@@ -2227,7 +2288,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     // =========================================================================
-    // 9. CHANNEL PROFILE VIEW & SUBSCRIPTIONS
+    // CHANNEL VIEW & SHORTS FEED
     // =========================================================================
     async function openChannelView(creatorId) {
       if (!creatorId) return;
@@ -2256,22 +2317,15 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           fetchSubscriberCount(creatorId)
         ]);
 
-        if (profileRes.error) {
-          recordDiagnostic('Channel Profile Query', profileRes.error.message, true);
-        }
-        if (videosRes.error) {
-          recordDiagnostic('Channel Videos Query', videosRes.error.message, true);
-        }
-
-        const creatorVideos = Array.isArray(videosRes.data) ? videosRes.data : [];
-        const embeddedProfile = creatorVideos[0]?.profiles || null;
+        const creatorVideos = Array.isArray(videosRes.data)
+          ? videosRes.data
+          : state.allVideos.filter(v => v.user_id === creatorId);
+        const embeddedProfile = (creatorVideos[0] && creatorVideos[0].profiles) || null;
         const isCurrentUser = state.user && state.user.id === creatorId;
 
         const profile = profileRes.data || embeddedProfile || (isCurrentUser && state.profile) || {
           id: creatorId,
-          username: isCurrentUser
-            ? (state.user.user_metadata?.username || state.user.email?.split('@')[0] || 'Solara Creator')
-            : 'Solara Creator',
+          username: 'Solara Creator',
           avatar_color: '#3b82f6',
           avatar_url: null,
           banner_url: null,
@@ -2308,15 +2362,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         document.getElementById('channelSubscribersCountText').textContent = `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
         document.getElementById('channelVideoCountText').textContent = `${vidCount} ${vidCount === 1 ? 'video' : 'videos'}`;
         document.getElementById('channelTotalViewsText').textContent = `${formatCount(totalViews)} ${totalViews === 1 ? 'view' : 'views'}`;
-
-        document.getElementById('channelBioText').textContent =
-          profile.bio && profile.bio.trim() ? profile.bio : 'Welcome to my Solara Share channel!';
+        document.getElementById('channelBioText').textContent = profile.bio && profile.bio.trim() ? profile.bio : 'Welcome to my Solara Share channel!';
 
         const links = Array.isArray(profile.custom_links) ? profile.custom_links.slice(0, 10) : [];
         const linksSection = document.getElementById('channelLinksSection');
         const linksGrid = document.getElementById('channelLinksGrid');
-
-        if (links.length === 0) {
+        if (!links.length) {
           linksSection.classList.add('hidden');
         } else {
           linksSection.classList.remove('hidden');
@@ -2334,16 +2385,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
         const isOwnChannel = state.user && state.user.id === creatorId;
         document.getElementById('channelEditBtn').classList.toggle('hidden', !isOwnChannel);
-        updateSubscribeButtonStyle(
-          document.getElementById('channelSubscribeBtn'),
-          state.subscribedChannelIds.has(creatorId),
-          isOwnChannel
-        );
-
+        updateSubscribeButtonStyle(document.getElementById('channelSubscribeBtn'), state.subscribedChannelIds.has(creatorId), isOwnChannel);
         renderChannelVideosGrid();
       } catch (err) {
-        recordDiagnostic('Channel View Crash', err?.message || String(err), true);
-        showToast('Could not load channel.');
+        recordDiagnostic('Channel View Crash', (err && err.message) ? err.message : String(err), true);
       }
     }
 
@@ -2351,8 +2396,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       if (!state.viewingChannelProfile) return;
       const creatorId = state.viewingChannelProfile.id;
       const nowSubscribed = await toggleSubscription(creatorId);
-      const isOwnChannel = state.user && state.user.id === creatorId;
-      updateSubscribeButtonStyle(document.getElementById('channelSubscribeBtn'), nowSubscribed, isOwnChannel);
+      updateSubscribeButtonStyle(document.getElementById('channelSubscribeBtn'), nowSubscribed, state.user && state.user.id === creatorId);
       const subCount = await fetchSubscriberCount(creatorId);
       document.getElementById('channelSubscribersCountText').textContent =
         `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
@@ -2373,38 +2417,28 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const grid = document.getElementById('channelVideosGrid');
       const empty = document.getElementById('channelVideosEmpty');
       const sorted = sortVideosList(state.viewingChannelVideos, state.channelSort);
-
-      if (sorted.length === 0) {
+      if (!sorted.length) {
         grid.classList.add('hidden');
         empty.classList.remove('hidden');
         return;
       }
-
       empty.classList.add('hidden');
       grid.classList.remove('hidden');
       grid.innerHTML = sorted.map(v => renderVideoCard(v)).join('');
     }
 
-    // =========================================================================
-    // 9B. SHORTS VERTICAL SNAP-SCROLL FEED
-    // =========================================================================
     async function openScrollFeed() {
       const container = document.getElementById('scrollFeedContainer');
       const emptyState = document.getElementById('scrollEmptyState');
 
       if (!state.allVideos.length && supabaseClient) {
-        const { data } = await supabaseClient
-          .from('videos')
-          .select(`
-            *,
-            profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
-            likes (user_id)
-          `)
-          .order('created_at', { ascending: false });
+        const { data } = await fetchAllVideosWithFallback();
         state.allVideos = data || [];
       }
 
-      const videos = [...state.allVideos];
+      const shortVideos = state.allVideos.filter(v => (v.video_type || 'longform') === 'short');
+      const videos = shortVideos.length > 0 ? shortVideos : [];
+
       if (!videos.length) {
         container.classList.add('hidden');
         emptyState.classList.remove('hidden');
@@ -2415,10 +2449,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       container.classList.remove('hidden');
 
       container.innerHTML = videos.map((v, idx) => {
-        const creatorName = v.profiles?.username || 'Solara Creator';
-        const avatarColor = v.profiles?.avatar_color || '#3b82f6';
-        const avatarUrl = v.profiles?.avatar_url;
-        const isVerified = v.profiles?.is_verified;
+        const creatorName = (v.profiles && v.profiles.username) || 'Solara Creator';
+        const avatarColor = (v.profiles && v.profiles.avatar_color) || '#3b82f6';
+        const avatarUrl = v.profiles && v.profiles.avatar_url;
+        const isVerified = v.profiles && v.profiles.is_verified;
         const likesArr = Array.isArray(v.likes) ? v.likes : [];
         const isLiked = state.user ? likesArr.some(l => l.user_id === state.user.id) || state.userLikes.has(v.id) : false;
         const isSubbed = state.subscribedChannelIds.has(v.user_id);
@@ -2516,26 +2550,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function setupScrollIntersectionObserver() {
-      if (state.scrollObserver) {
-        state.scrollObserver.disconnect();
-      }
+      if (state.scrollObserver) state.scrollObserver.disconnect();
       const container = document.getElementById('scrollFeedContainer');
       const slides = container.querySelectorAll('[data-scroll-slide]');
-
       state.scrollObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
           const videoEl = entry.target.querySelector('[data-scroll-video]');
           const pauseBadge = entry.target.querySelector('[data-pause-badge]');
           if (!videoEl) return;
-
           if (entry.isIntersecting && entry.intersectionRatio >= 0.65) {
             videoEl.muted = state.scrollMuted;
-            videoEl.play().then(() => {
-              if (pauseBadge) pauseBadge.classList.add('hidden');
-            }).catch(() => {
-              if (pauseBadge) pauseBadge.classList.remove('hidden');
-            });
-
+            videoEl.play().then(() => { if (pauseBadge) pauseBadge.classList.add('hidden'); }).catch(() => { if (pauseBadge) pauseBadge.classList.remove('hidden'); });
             const vidId = videoEl.dataset.videoId;
             if (vidId && !state.scrollViewedIds.has(vidId)) {
               state.scrollViewedIds.add(vidId);
@@ -2545,11 +2570,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
             videoEl.pause();
           }
         });
-      }, {
-        root: container,
-        threshold: [0.65]
-      });
-
+      }, { root: container, threshold: [0.65] });
       slides.forEach(slide => state.scrollObserver.observe(slide));
     }
 
@@ -2567,34 +2588,22 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
     function toggleScrollVideoPlayPause(videoEl) {
       const slide = videoEl.closest('[data-scroll-slide]');
-      const badge = slide?.querySelector('[data-pause-badge]');
-      if (videoEl.paused) {
-        videoEl.play().then(() => badge?.classList.add('hidden')).catch(() => {});
-      } else {
-        videoEl.pause();
-        badge?.classList.remove('hidden');
-      }
+      const badge = slide ? slide.querySelector('[data-pause-badge]') : null;
+      if (videoEl.paused) videoEl.play().then(() => { if (badge) badge.classList.add('hidden'); }).catch(() => {});
+      else { videoEl.pause(); if (badge) badge.classList.remove('hidden'); }
     }
 
     function toggleScrollMute() {
       state.scrollMuted = !state.scrollMuted;
-      document.querySelectorAll('[data-scroll-video]').forEach(v => {
-        v.muted = state.scrollMuted;
-      });
+      document.querySelectorAll('[data-scroll-video]').forEach(v => { v.muted = state.scrollMuted; });
       const icon = document.getElementById('scrollMuteIcon');
-      if (icon) {
-        icon.className = state.scrollMuted ? 'fa-solid fa-volume-xmark text-sm' : 'fa-solid fa-volume-high text-sm text-starlight-400';
-      }
+      if (icon) icon.className = state.scrollMuted ? 'fa-solid fa-volume-xmark text-sm' : 'fa-solid fa-volume-high text-sm text-starlight-400';
       showToast(state.scrollMuted ? 'Muted' : 'Sound on');
     }
 
     function stepScrollFeed(direction) {
       const container = document.getElementById('scrollFeedContainer');
-      if (!container) return;
-      container.scrollBy({
-        top: direction * container.clientHeight,
-        behavior: 'smooth'
-      });
+      if (container) container.scrollBy({ top: direction * container.clientHeight, behavior: 'smooth' });
     }
 
     async function toggleScrollVideoLike(videoId) {
@@ -2603,13 +2612,10 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         openAuthModal('login');
         return;
       }
-
       const target = state.allVideos.find(v => v.id === videoId);
       if (!target) return;
-
       const likesArr = Array.isArray(target.likes) ? [...target.likes] : [];
       const alreadyLiked = likesArr.some(l => l.user_id === state.user.id) || state.userLikes.has(videoId);
-
       if (alreadyLiked) {
         state.userLikes.delete(videoId);
         target.likes = likesArr.filter(l => l.user_id !== state.user.id);
@@ -2619,7 +2625,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         target.likes = [...likesArr, { user_id: state.user.id }];
         await supabaseClient.from('likes').insert({ user_id: state.user.id, video_id: videoId });
       }
-
       const nowLiked = state.userLikes.has(videoId);
       const circle = document.getElementById(`scrollLikeCircle-${videoId}`);
       const countEl = document.getElementById(`scrollLikeCount-${videoId}`);
@@ -2627,9 +2632,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         circle.className = `w-11 h-11 rounded-full ${nowLiked ? 'bg-starlight-500 text-white' : 'bg-black/60 text-white group-hover:bg-black/80'} backdrop-blur-md border border-white/15 flex items-center justify-center text-base transition`;
         circle.innerHTML = `<i class="${nowLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>`;
       }
-      if (countEl) {
-        countEl.textContent = formatCount(target.likes.length);
-      }
+      if (countEl) countEl.textContent = formatCount(target.likes.length);
     }
 
     async function openScrollCommentsDrawer(videoId) {
@@ -2651,47 +2654,30 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const listEl = document.getElementById('scrollDrawerCommentsList');
       const badgeEl = document.getElementById('scrollDrawerCommentCount');
       listEl.innerHTML = `<p class="text-xs text-slate-500">Loading comments...</p>`;
-
-      const { data: comments, error } = await supabaseClient
+      const { data: comments } = await supabaseClient
         .from('comments')
-        .select(`
-          *,
-          profiles:user_id (id, username, avatar_color, avatar_url, is_verified)
-        `)
+        .select('*, profiles:user_id (id, username, avatar_color, avatar_url, is_verified)')
         .eq('video_id', videoId)
         .order('created_at', { ascending: false });
-
-      if (error) {
-        listEl.innerHTML = `<p class="text-xs text-slate-500">Could not load comments.</p>`;
-        return;
-      }
-
       const rows = comments || [];
       badgeEl.textContent = `(${rows.length})`;
-
       if (!rows.length) {
         listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">No comments yet.</p>`;
         return;
       }
-
       listEl.innerHTML = rows.map(c => {
-        const authorName = c.profiles?.username || 'Viewer';
-        const color = c.profiles?.avatar_color || '#3b82f6';
-        const avatarContent = c.profiles?.avatar_url
-          ? `<img src="${escapeHtml(c.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(authorName)}" />`
-          : escapeHtml(authorName.charAt(0).toUpperCase());
-
+        const authorName = (c.profiles && c.profiles.username) || 'Viewer';
+        const color = (c.profiles && c.profiles.avatar_color) || '#3b82f6';
         return `
           <div class="flex items-start gap-2.5 bg-night-950/70 border border-night-800 rounded-xl p-3">
-            <button type="button" onclick="closeScrollCommentsDrawer(); openChannelView('${c.user_id}');" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden" style="background-color: ${color}">
-              ${avatarContent}
-            </button>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0" style="background-color: ${color}">
+              ${escapeHtml(authorName.charAt(0).toUpperCase())}
+            </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="closeScrollCommentsDrawer(); openChannelView('${c.user_id}');" class="text-xs font-semibold text-slate-200 hover:text-starlight-400 flex items-center gap-1">
-                  @${escapeHtml(authorName)} ${renderVerifiedIcon(c.profiles?.is_verified)}
-                </button>
+                <span class="text-xs font-semibold text-slate-200">@${escapeHtml(authorName)}</span>
                 <span class="text-[10px] text-slate-500">${formatTimeAgo(c.created_at)}</span>
+                ${c.is_hearted ? `<span class="text-[10px] text-rose-400 font-semibold"><i class="fa-solid fa-heart"></i></span>` : ''}
               </div>
               <p class="text-xs sm:text-sm text-slate-300 mt-1 break-words">${escapeHtml(c.content)}</p>
             </div>
@@ -2708,44 +2694,25 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         return;
       }
       if (!state.scrollDrawerVideo) return;
-
       const input = document.getElementById('scrollDrawerCommentInput');
-      const errEl = document.getElementById('scrollDrawerFilterError');
       const text = input.value.trim();
       if (!text) return;
-
-      const banned = Array.isArray(state.scrollDrawerVideo.banned_words) ? state.scrollDrawerVideo.banned_words : [];
-      const lowerText = text.toLowerCase();
-      const matchedWord = banned.find(w => w && lowerText.includes(String(w).toLowerCase()));
-
-      if (matchedWord) {
-        errEl.textContent = `Blocked word by creator: "${matchedWord}".`;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      errEl.classList.add('hidden');
       const { error } = await supabaseClient.from('comments').insert({
         video_id: state.scrollDrawerVideo.id,
         user_id: state.user.id,
         content: text
       });
-
-      if (error) {
-        showToast('Could not post comment.');
-        return;
+      if (!error) {
+        input.value = '';
+        await loadScrollDrawerComments(state.scrollDrawerVideo.id);
       }
-
-      input.value = '';
-      await loadScrollDrawerComments(state.scrollDrawerVideo.id);
     }
 
     function shareVideoById(videoId) {
       const video = state.allVideos.find(v => v.id === videoId) || state.currentVideo;
       if (!video) return;
-      const shareText = `${video.title} — ${window.location.href}`;
       const temp = document.createElement('input');
-      temp.value = shareText;
+      temp.value = `${video.title} — ${window.location.href}`;
       document.body.appendChild(temp);
       temp.select();
       document.execCommand('copy');
@@ -2753,29 +2720,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       showToast('Link copied to clipboard');
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (state.currentRoute !== 'scroll') return;
-      const activeTag = document.activeElement?.tagName;
-      if (['INPUT', 'TEXTAREA'].includes(activeTag)) return;
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        stepScrollFeed(1);
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        stepScrollFeed(-1);
-      }
-    });
-
+    // =========================================================================
+    // PROFILE EDITING, AUTH & UTILITIES
+    // =========================================================================
     async function openEditProfileModal() {
       if (!state.user) {
         showToast('Please sign in to edit your profile.');
         openAuthModal('login');
         return;
       }
-
       await ensureUserProfile(state.user);
       const p = state.profile || {};
-
       document.getElementById('editProfileForm').reset();
       document.getElementById('editProfileErrorBox').classList.add('hidden');
       document.getElementById('editUsernameInput').value = p.username || '';
@@ -2783,46 +2738,24 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
       const bannerPrev = document.getElementById('editBannerPreview');
       const bannerPlace = document.getElementById('editBannerPlaceholder');
-      if (p.banner_url) {
-        bannerPrev.src = p.banner_url;
-        bannerPrev.classList.remove('hidden');
-        bannerPlace.classList.add('hidden');
-      } else {
-        bannerPrev.classList.add('hidden');
-        bannerPlace.classList.remove('hidden');
-      }
+      if (p.banner_url) { bannerPrev.src = p.banner_url; bannerPrev.classList.remove('hidden'); bannerPlace.classList.add('hidden'); }
+      else { bannerPrev.classList.add('hidden'); bannerPlace.classList.remove('hidden'); }
 
       const avatarPrev = document.getElementById('editAvatarPreview');
       const avatarPlace = document.getElementById('editAvatarPlaceholder');
-      if (p.avatar_url) {
-        avatarPrev.src = p.avatar_url;
-        avatarPrev.classList.remove('hidden');
-        avatarPlace.classList.add('hidden');
-      } else {
-        avatarPrev.classList.add('hidden');
-        avatarPlace.classList.remove('hidden');
-        avatarPlace.textContent = (p.username || 'U').charAt(0).toUpperCase();
-      }
+      if (p.avatar_url) { avatarPrev.src = p.avatar_url; avatarPrev.classList.remove('hidden'); avatarPlace.classList.add('hidden'); }
+      else { avatarPrev.classList.add('hidden'); avatarPlace.classList.remove('hidden'); avatarPlace.textContent = (p.username || 'U').charAt(0).toUpperCase(); }
 
       const isVerified = Boolean(p.is_verified);
-      document.getElementById('editVerifiedIcon').className = isVerified
-        ? 'fa-solid fa-circle-check text-starlight-400 text-lg'
-        : 'fa-solid fa-circle-check text-slate-500 text-lg';
+      document.getElementById('editVerifiedIcon').className = isVerified ? 'fa-solid fa-circle-check text-starlight-400 text-lg' : 'fa-solid fa-circle-check text-slate-500 text-lg';
       document.getElementById('editVerifiedPill').textContent = isVerified ? 'Verified ✓' : 'Not Verified';
-      document.getElementById('editVerifiedPill').className = isVerified
-        ? 'px-2.5 py-0.5 rounded-full bg-starlight-500/15 border border-starlight-400/40 text-[11px] font-semibold text-starlight-400'
-        : 'px-2.5 py-0.5 rounded-full bg-night-850 text-[11px] font-semibold text-slate-400';
 
       const listEl = document.getElementById('customLinksEditorList');
       listEl.innerHTML = '';
       const existingLinks = Array.isArray(p.custom_links) ? p.custom_links.slice(0, 10) : [];
-      if (existingLinks.length === 0) {
-        addCustomLinkRow('', '');
-      } else {
-        existingLinks.forEach(l => addCustomLinkRow(l.title || '', l.url || ''));
-      }
+      if (!existingLinks.length) addCustomLinkRow('', '');
+      else existingLinks.forEach(l => addCustomLinkRow(l.title || '', l.url || ''));
       updateLinksCounterUI();
-
       openModal('editProfileModal');
     }
 
@@ -2837,18 +2770,13 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
     function addCustomLinkRow(title = '', url = '') {
       const listEl = document.getElementById('customLinksEditorList');
-      if (listEl.children.length >= 10) {
-        showToast('Maximum of 10 custom links reached.');
-        return;
-      }
+      if (listEl.children.length >= 10) return;
       const row = document.createElement('div');
       row.className = 'custom-link-row grid grid-cols-12 gap-2 items-center';
       row.innerHTML = `
-        <input type="text" placeholder="Title (e.g., Website)" value="${escapeHtml(title)}" maxlength="30" class="link-title-input col-span-4 bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3 py-2 text-xs text-white outline-none" />
-        <input type="url" placeholder="https://example.com" value="${escapeHtml(url)}" class="link-url-input col-span-7 bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3 py-2 text-xs text-white outline-none" />
-        <button type="button" onclick="this.parentElement.remove(); updateLinksCounterUI();" class="col-span-1 text-slate-500 hover:text-rose-400 p-1.5 text-center transition" title="Remove Link">
-          <i class="fa-solid fa-trash text-xs"></i>
-        </button>
+        <input type="text" placeholder="Title" value="${escapeHtml(title)}" maxlength="30" class="link-title-input col-span-4 bg-night-950 border border-night-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+        <input type="url" placeholder="https://example.com" value="${escapeHtml(url)}" class="link-url-input col-span-7 bg-night-950 border border-night-700 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+        <button type="button" onclick="this.parentElement.remove(); updateLinksCounterUI();" class="col-span-1 text-slate-500 hover:text-rose-400 p-1.5 text-center"><i class="fa-solid fa-trash text-xs"></i></button>
       `;
       listEl.appendChild(row);
       updateLinksCounterUI();
@@ -2857,88 +2785,59 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     function updateLinksCounterUI() {
       const count = document.getElementById('customLinksEditorList').children.length;
       document.getElementById('linksCountLabel').textContent = count;
-      document.getElementById('addCustomLinkBtn').disabled = count >= 10;
-      document.getElementById('addCustomLinkBtn').classList.toggle('opacity-50', count >= 10);
     }
 
     async function saveProfileChanges(e) {
       e.preventDefault();
       if (!state.user) return;
-
       const saveBtn = document.getElementById('saveProfileBtn');
       const errBox = document.getElementById('editProfileErrorBox');
       errBox.classList.add('hidden');
       saveBtn.disabled = true;
       saveBtn.textContent = 'Saving...';
-
       try {
         const username = document.getElementById('editUsernameInput').value.trim();
         const bio = document.getElementById('editBioInput').value.trim();
         const avatarFile = document.getElementById('editAvatarInput').files[0];
         const bannerFile = document.getElementById('editBannerInput').files[0];
-
         if (!username) throw new Error('Channel name is required.');
 
-        const linkRows = document.querySelectorAll('#customLinksEditorList .custom-link-row');
         const customLinks = [];
-        linkRows.forEach(row => {
+        document.querySelectorAll('#customLinksEditorList .custom-link-row').forEach(row => {
           const title = row.querySelector('.link-title-input').value.trim();
           const url = row.querySelector('.link-url-input').value.trim();
-          if (url && customLinks.length < 10) {
-            customLinks.push({
-              title: title || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0],
-              url: sanitizeUrl(url)
-            });
-          }
+          if (url && customLinks.length < 10) customLinks.push({ title: title || url, url: sanitizeUrl(url) });
         });
 
-        let avatarUrl = state.profile?.avatar_url || null;
-        let bannerUrl = state.profile?.banner_url || null;
-
+        let avatarUrl = (state.profile && state.profile.avatar_url) || null;
+        let bannerUrl = (state.profile && state.profile.banner_url) || null;
         if (avatarFile) {
-          const ext = avatarFile.name.split('.').pop() || 'png';
-          const path = `${state.user.id}/avatar_${Date.now()}.${ext}`;
-          const { error: upErr } = await supabaseClient.storage.from('avatars').upload(path, avatarFile, { upsert: true });
-          if (upErr) throw upErr;
+          const path = `${state.user.id}/avatar_${Date.now()}.${avatarFile.name.split('.').pop() || 'png'}`;
+          await supabaseClient.storage.from('avatars').upload(path, avatarFile, { upsert: true });
           avatarUrl = supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl;
         }
-
         if (bannerFile) {
-          const ext = bannerFile.name.split('.').pop() || 'jpg';
-          const path = `${state.user.id}/banner_${Date.now()}.${ext}`;
-          const { error: upErr } = await supabaseClient.storage.from('avatars').upload(path, bannerFile, { upsert: true });
-          if (upErr) throw upErr;
+          const path = `${state.user.id}/banner_${Date.now()}.${bannerFile.name.split('.').pop() || 'jpg'}`;
+          await supabaseClient.storage.from('avatars').upload(path, bannerFile, { upsert: true });
           bannerUrl = supabaseClient.storage.from('avatars').getPublicUrl(path).data.publicUrl;
         }
 
         const { data: updated, error: updateErr } = await supabaseClient
           .from('profiles')
-          .update({
-            username,
-            bio,
-            avatar_url: avatarUrl,
-            banner_url: bannerUrl,
-            custom_links: customLinks
-          })
+          .update({ username, bio, avatar_url: avatarUrl, banner_url: bannerUrl, custom_links: customLinks })
           .eq('id', state.user.id)
           .select()
           .single();
-
         if (updateErr) throw updateErr;
 
         state.profile = updated;
         updateAuthUI();
         closeModal('editProfileModal');
         showToast('Channel updated');
-
-        if (state.currentRoute === 'channel' && state.viewingChannelProfile?.id === state.user.id) {
-          await openChannelView(state.user.id);
-        } else {
-          await loadCurrentFeed();
-        }
+        if (state.currentRoute === 'channel' && state.viewingChannelProfile) await openChannelView(state.viewingChannelProfile.id);
+        else await loadCurrentFeed();
       } catch (err) {
-        recordDiagnostic('Save Profile', err?.message || String(err), true);
-        errBox.textContent = `Save failed: ${err.message}. Run the Setup SQL script if columns or the 'avatars' bucket are missing.`;
+        errBox.textContent = `Save failed: ${err.message}`;
         errBox.classList.remove('hidden');
       } finally {
         saveBtn.disabled = false;
@@ -2946,9 +2845,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }
     }
 
-    // =========================================================================
-    // 10. AUTHENTICATION HANDLERS
-    // =========================================================================
     function openAuthModal(mode) {
       state.authMode = mode;
       const isSignup = mode === 'signup';
@@ -2973,20 +2869,16 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const username = document.getElementById('authUsername').value.trim();
       const errBox = document.getElementById('authErrorBox');
       const submitBtn = document.getElementById('authSubmitBtn');
-
       errBox.classList.add('hidden');
       submitBtn.disabled = true;
-
       try {
         if (state.authMode === 'signup') {
           const { data, error } = await supabaseClient.auth.signUp({
-            email,
-            password,
-            options: { data: { username: username || email.split('@')[0] } }
+            email, password, options: { data: { username: username || email.split('@')[0] } }
           });
           if (error) throw error;
           if (data.user && !data.session) {
-            errBox.textContent = 'Account created! Check your email to confirm, or disable "Confirm email" in Supabase Auth settings.';
+            errBox.textContent = 'Account created! Check your email to confirm.';
             errBox.classList.remove('hidden');
           } else {
             closeModal('authModal');
@@ -2999,7 +2891,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           showToast('Signed in');
         }
       } catch (err) {
-        recordDiagnostic('Auth', err?.message || String(err), true);
         errBox.textContent = err.message;
         errBox.classList.remove('hidden');
       } finally {
@@ -3010,34 +2901,22 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     async function signOutUser() {
       await supabaseClient.auth.signOut();
       showToast('Signed out');
-      if (['studio', 'liked', 'subscriptions'].includes(state.currentRoute)) {
-        navigateTo('home');
-      }
+      if (['studio', 'liked', 'subscriptions'].includes(state.currentRoute)) navigateTo('home');
     }
 
-    // =========================================================================
-    // 11. SEARCH, COOKIES, BANNER & UI HELPERS
-    // =========================================================================
     function submitSearchForm(e) {
       e.preventDefault();
-      const input = document.getElementById('searchInput');
-      state.searchQuery = input ? input.value.trim() : '';
+      state.searchQuery = document.getElementById('searchInput').value.trim();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
-      if (['watch', 'channel', 'scroll'].includes(state.currentRoute)) {
-        navigateTo('home');
-      } else {
-        loadCurrentFeed();
-      }
+      if (['watch', 'channel', 'scroll'].includes(state.currentRoute)) navigateTo('home');
+      else loadCurrentFeed();
     }
 
     function handleSearchInput(e) {
       state.searchQuery = e.target.value.trim();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
-      if (['watch', 'channel', 'scroll'].includes(state.currentRoute)) {
-        navigateTo('home');
-      } else {
-        loadCurrentFeed();
-      }
+      if (['watch', 'channel', 'scroll'].includes(state.currentRoute)) navigateTo('home');
+      else loadCurrentFeed();
     }
 
     function clearSearch() {
@@ -3048,25 +2927,20 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function initCookieConsent() {
-      const consent = getCookie('solara_cookie_consent');
-      if (!consent) {
-        document.getElementById('cookieBanner').classList.remove('hidden');
-      }
+      if (!getCookie('solara_cookie_consent')) document.getElementById('cookieBanner').classList.remove('hidden');
     }
 
     function saveCookiePreferences(level) {
-      const allowPrefs = level === 'all' ? document.getElementById('cookiePrefsCheckbox')?.checked ?? true : false;
+      const cb = document.getElementById('cookiePrefsCheckbox');
       setCookie('solara_cookie_consent', level, 365);
-      setCookie('solara_allow_prefs', allowPrefs ? '1' : '0', 365);
+      setCookie('solara_allow_prefs', level === 'all' && (!cb || cb.checked) ? '1' : '0', 365);
       document.getElementById('cookieBanner').classList.add('hidden');
       closeModal('cookieModal');
       showToast('Preferences saved');
     }
 
     function initBannerAdState() {
-      if (getCookie('solara_ad_dismissed') === '1') {
-        document.getElementById('slimBannerAd').classList.add('hidden');
-      }
+      if (getCookie('solara_ad_dismissed') === '1') document.getElementById('slimBannerAd').classList.add('hidden');
     }
 
     function dismissBannerAd() {
@@ -3075,8 +2949,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function setCookie(name, value, days) {
-      const expires = new Date(Date.now() + days * 864e5).toUTCString();
-      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+      document.cookie = `${name}=${encodeURIComponent(value)}; expires=${new Date(Date.now() + days * 864e5).toUTCString()}; path=/; SameSite=Lax`;
     }
 
     function getCookie(name) {
@@ -3085,47 +2958,44 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function openModal(id) {
-      document.getElementById(id)?.classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeModal(id) {
-      document.getElementById(id)?.classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
 
     function toggleUserDropdown() {
-      document.getElementById('userDropdown')?.classList.toggle('hidden');
+      const el = document.getElementById('userDropdown');
+      if (el) el.classList.toggle('hidden');
     }
 
     document.addEventListener('click', (e) => {
       const menu = document.getElementById('userMenu');
       const dropdown = document.getElementById('userDropdown');
-      if (menu && dropdown && !menu.contains(e.target)) {
-        dropdown.classList.add('hidden');
-      }
+      if (menu && dropdown && !menu.contains(e.target)) dropdown.classList.add('hidden');
     });
 
     function toggleMobileSidebar() {
-      const sidebar = document.getElementById('sidebar');
-      const backdrop = document.getElementById('mobileSidebarBackdrop');
-      sidebar.classList.toggle('-translate-x-full');
-      backdrop.classList.toggle('hidden');
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('mobileSidebarBackdrop').classList.toggle('hidden');
     }
 
     function closeMobileSidebar() {
-      document.getElementById('sidebar')?.classList.add('-translate-x-full');
-      document.getElementById('mobileSidebarBackdrop')?.classList.add('hidden');
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobileSidebarBackdrop').classList.add('hidden');
     }
 
     function updateDbBadge(connected, label) {
       const badge = document.getElementById('dbStatusBadge');
-      if (!badge) return;
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-sky-400'}"></span> ${escapeHtml(label)}`;
+      if (badge) badge.innerHTML = `<span class="w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-sky-400'}"></span> ${escapeHtml(label)}`;
     }
 
     function copySetupSql() {
-      const code = document.getElementById('setupSqlCode')?.textContent || '';
       const temp = document.createElement('textarea');
-      temp.value = code;
+      temp.value = document.getElementById('setupSqlCode').textContent;
       document.body.appendChild(temp);
       temp.select();
       document.execCommand('copy');
@@ -3135,9 +3005,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
     function shareCurrentVideo() {
       if (!state.currentVideo) return;
-      const shareText = `${state.currentVideo.title} — ${window.location.href}`;
       const temp = document.createElement('input');
-      temp.value = shareText;
+      temp.value = `${state.currentVideo.title} — ${window.location.href}`;
       document.body.appendChild(temp);
       temp.select();
       document.execCommand('copy');
@@ -3146,15 +3015,13 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     function renderVerifiedIcon(isVerified) {
-      if (!isVerified) return '';
-      return `<i class="fa-solid fa-circle-check text-starlight-400 text-xs shrink-0" title="Verified"></i>`;
+      return isVerified ? `<i class="fa-solid fa-circle-check text-starlight-400 text-xs shrink-0" title="Verified"></i>` : '';
     }
 
     function sanitizeUrl(url) {
       if (!url) return '#';
       const trimmed = url.trim();
-      if (/^https?:\/\//i.test(trimmed)) return trimmed;
-      return 'https://' + trimmed;
+      return /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
     }
 
     function showToast(message) {
@@ -3162,9 +3029,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       el.textContent = message;
       el.classList.remove('hidden');
       clearTimeout(window.__solaraToastTimer);
-      window.__solaraToastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 2800);
+      window.__solaraToastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function formatCount(num) {
