@@ -522,6 +522,7 @@
                   <i class="fa-solid fa-circle-check text-starlight-400"></i>
                 </span>
               </div>
+              <p id="channelHandleUrlText" class="text-xs font-mono text-starlight-400">solara-share-exp.solaradevstudio.site/channel/creator</p>
               <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-400 flex-wrap">
                 <span id="channelSubscribersCountText" class="font-medium text-slate-200">0 subscribers</span>
                 <span>•</span>
@@ -538,9 +539,13 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-2.5 shrink-0">
+          <div class="flex items-center gap-2.5 flex-wrap shrink-0">
             <button id="channelSubscribeBtn" type="button" onclick="toggleSubscribeChannel()" class="px-5 py-2.5 rounded-full bg-white hover:bg-slate-200 text-night-950 font-semibold text-xs sm:text-sm transition">
               Subscribe
+            </button>
+            <button type="button" onclick="copyCurrentChannelLink()" class="px-4 py-2.5 rounded-full bg-night-850 hover:bg-night-800 border border-night-700 text-slate-100 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-link text-starlight-400"></i>
+              <span>Copy link</span>
             </button>
             <button id="channelEditBtn" type="button" onclick="openEditProfileModal()" class="hidden px-4 py-2.5 rounded-full bg-night-850 hover:bg-night-800 text-slate-100 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
               Customize channel
@@ -684,7 +689,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: UPLOAD VIDEO (WITH SHORT / LONGFORM SELECTOR) -->
+  <!-- MODAL 2: UPLOAD VIDEO -->
   <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-night-900 border border-night-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative my-8">
       <button type="button" onclick="closeModal('uploadModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
@@ -788,7 +793,7 @@
       </button>
 
       <h2 class="text-lg font-bold text-white">Channel customization</h2>
-      <p class="text-xs text-slate-400 mt-0.5 mb-5">Update your profile picture, banner image, bio, and channel links.</p>
+      <p class="text-xs text-slate-400 mt-0.5 mb-5">Update your channel URL handle, profile picture, banner image, bio, and links.</p>
 
       <form id="editProfileForm" onsubmit="saveProfileChanges(event)" class="space-y-4">
         <div>
@@ -815,9 +820,18 @@
             </div>
           </div>
 
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-medium text-slate-300 mb-1">Name *</label>
-            <input type="text" id="editUsernameInput" required maxlength="40" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2 text-sm text-white outline-none" />
+          <div class="sm:col-span-2 space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Name *</label>
+              <input type="text" id="editUsernameInput" required maxlength="40" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Channel handle *</label>
+              <div class="flex items-center bg-night-950 border border-night-700 focus-within:border-starlight-500 rounded-lg px-3 py-2 text-xs text-slate-400">
+                <span class="shrink-0 select-none">solara-share-exp.solaradevstudio.site/channel/</span>
+                <input type="text" id="editHandleInput" required maxlength="32" placeholder="yourhandle" class="flex-1 min-w-0 bg-transparent text-sm text-white font-mono outline-none ml-0.5" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -868,7 +882,7 @@
         <i class="fa-solid fa-database text-starlight-400"></i> Feature Migration SQL &amp; Log
       </h2>
       <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-4">
-        Run this in Supabase <strong class="text-white">SQL Editor</strong> for video types, threaded replies, comment pins, creator hearts, and comment likes.
+        Run this in Supabase <strong class="text-white">SQL Editor</strong> for channel handles, video types, threaded replies, comment pins, creator hearts, and comment likes.
       </p>
 
       <div class="mb-5 p-3.5 rounded-xl bg-night-950 border border-night-800 space-y-2">
@@ -890,7 +904,25 @@
         <button type="button" onclick="copySetupSql()" class="sticky top-2 float-right z-10 px-3.5 py-1.5 rounded-lg night-btn text-white font-semibold text-xs shadow">
           <i class="fa-regular fa-copy mr-1"></i> Copy SQL
         </button>
-        <pre id="setupSqlCode" class="bg-night-950 border border-night-800 rounded-xl p-4 text-xs font-mono text-sky-300 overflow-x-auto max-h-80 leading-relaxed select-all">alter table public.videos
+        <pre id="setupSqlCode" class="bg-night-950 border border-night-800 rounded-xl p-4 text-xs font-mono text-sky-300 overflow-x-auto max-h-80 leading-relaxed select-all">alter table public.profiles
+  add column if not exists handle text;
+
+update public.profiles
+set handle = lower(
+  regexp_replace(
+    regexp_replace(coalesce(nullif(trim(username), ''), 'creator'), '[^a-zA-Z0-9_-]+', '', 'g'),
+    '^[-_]+|[-_]+$', '', 'g'
+  )
+) || '-' || substr(id::text, 1, 4)
+where handle is null or handle = '';
+
+alter table public.profiles
+  alter column handle set not null;
+
+create unique index if not exists profiles_handle_unique_idx
+  on public.profiles (lower(handle));
+
+alter table public.videos
   add column if not exists video_type text not null default 'longform'
   check (video_type in ('short', 'longform'));
 
@@ -1024,6 +1056,54 @@ create policy "Auth users manage own comment likes"
       activeReplyCommentId: null
     };
 
+    function normalizeHandle(raw) {
+      const cleaned = String(raw || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^@+/, '')
+        .replace(/[^a-z0-9_-]+/g, '')
+        .replace(/^[-_]+|[-_]+$/g, '');
+      return cleaned || 'creator';
+    }
+
+    function getChannelPath(profileOrId, fallbackHandle = '') {
+      const handle = typeof profileOrId === 'object' && profileOrId
+        ? profileOrId.handle || normalizeHandle(profileOrId.username)
+        : normalizeHandle(fallbackHandle || profileOrId);
+      return `/channel/${encodeURIComponent(handle)}`;
+    }
+
+    function getChannelShareUrl(profileOrId, fallbackHandle = '') {
+      return `${window.location.origin}${getChannelPath(profileOrId, fallbackHandle)}`;
+    }
+
+    function matchChannelHandleFromPath(pathname = window.location.pathname) {
+      const match = String(pathname || '').match(/^\/channel\/([^/?#]+)/i);
+      return match ? decodeURIComponent(match[1]) : null;
+    }
+
+    function restoreRedirectPathFromSession() {
+      try {
+        const savedRedirect = sessionStorage.getItem('solara_redirect_path');
+        if (savedRedirect) {
+          sessionStorage.removeItem('solara_redirect_path');
+          const cleanTarget = savedRedirect.startsWith('/') ? savedRedirect : '/';
+          if (cleanTarget !== window.location.pathname + window.location.search + window.location.hash) {
+            window.history.replaceState(null, '', cleanTarget);
+          }
+        }
+      } catch (_err) {}
+    }
+
+    window.addEventListener('popstate', async () => {
+      const handle = matchChannelHandleFromPath();
+      if (handle && supabaseClient) {
+        await openChannelView(handle, false);
+      } else if (window.location.pathname === '/' || window.location.pathname === '') {
+        navigateTo('home');
+      }
+    });
+
     function recordDiagnostic(label, detail, isError = true) {
       const entry = {
         time: new Date().toLocaleTimeString(),
@@ -1058,6 +1138,7 @@ create policy "Auth users manage own comment likes"
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      restoreRedirectPathFromSession();
       initCookieConsent();
       initBannerAdState();
       renderErrorLog();
@@ -1081,7 +1162,13 @@ create policy "Auth users manage own comment likes"
         }
         updateAuthUI();
         renderSidebarSubscriptions();
-        await loadCurrentFeed();
+
+        const initialHandle = matchChannelHandleFromPath();
+        if (initialHandle) {
+          await openChannelView(initialHandle, false);
+        } else {
+          await loadCurrentFeed();
+        }
         initialLoadFinished = true;
 
         supabaseClient.auth.onAuthStateChange(async (event, newSession) => {
@@ -1102,7 +1189,7 @@ create policy "Auth users manage own comment likes"
           if (state.currentRoute === 'watch' && state.currentVideo) {
             await openWatchView(state.currentVideo.id, true);
           } else if (state.currentRoute === 'channel' && state.viewingChannelProfile) {
-            await openChannelView(state.viewingChannelProfile.id);
+            await openChannelView(state.viewingChannelProfile.handle || state.viewingChannelProfile.id, false);
           } else if (state.currentRoute !== 'scroll') {
             await loadCurrentFeed();
           }
@@ -1125,15 +1212,18 @@ create policy "Auth users manage own comment likes"
         return;
       }
 
-      const fallbackUsername =
+      const baseName =
         (user.user_metadata && user.user_metadata.username) ||
-        (user.email ? user.email.split('@')[0] : 'Creator') + '_' + Math.floor(100 + Math.random() * 900);
+        (user.email ? user.email.split('@')[0] : 'Creator');
+      const fallbackUsername = baseName + '_' + Math.floor(100 + Math.random() * 900);
+      const fallbackHandle = `${normalizeHandle(baseName)}-${user.id.slice(0, 4)}`;
 
       const { data: created } = await supabaseClient
         .from('profiles')
         .insert({
           id: user.id,
           username: fallbackUsername,
+          handle: fallbackHandle,
           avatar_color: '#3b82f6'
         })
         .select()
@@ -1162,7 +1252,7 @@ create policy "Auth users manage own comment likes"
         if (followingIds.length > 0) {
           const { data: profs } = await supabaseClient
             .from('profiles')
-            .select('id, username, avatar_color, avatar_url, is_verified')
+            .select('id, username, handle, avatar_color, avatar_url, is_verified')
             .in('id', followingIds);
           const map = new Map((profs || []).map(p => [p.id, p]));
           state.subscribedChannels = followingIds.map(id => map.get(id) || { id, username: 'Creator', avatar_color: '#3b82f6' });
@@ -1225,10 +1315,10 @@ create policy "Auth users manage own comment likes"
       btnEl.classList.remove('hidden');
       if (isSubscribed) {
         btnEl.innerHTML = `<i class="fa-solid fa-bell mr-1.5 text-starlight-400"></i>Subscribed`;
-        btnEl.className = 'ml-2 px-4 py-2 rounded-full bg-night-850 hover:bg-night-800 border border-night-700 text-slate-200 font-semibold text-xs sm:text-sm transition shrink-0';
+        btnEl.className = 'px-4 py-2 rounded-full bg-night-850 hover:bg-night-800 border border-night-700 text-slate-200 font-semibold text-xs sm:text-sm transition shrink-0';
       } else {
         btnEl.textContent = 'Subscribe';
-        btnEl.className = 'ml-2 px-4 py-2 rounded-full bg-white hover:bg-slate-200 text-night-950 font-semibold text-xs sm:text-sm transition shrink-0';
+        btnEl.className = 'px-5 py-2.5 rounded-full bg-white hover:bg-slate-200 text-night-950 font-semibold text-xs sm:text-sm transition shrink-0';
       }
     }
 
@@ -1251,11 +1341,12 @@ create policy "Auth users manage own comment likes"
 
       container.innerHTML = state.subscribedChannels.map(ch => {
         const name = ch.username || 'Creator';
+        const targetKey = ch.handle || ch.id;
         const avatar = ch.avatar_url
           ? `<img src="${escapeHtml(ch.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(name)}" />`
           : escapeHtml(name.charAt(0).toUpperCase());
         return `
-          <button type="button" onclick="openChannelView('${ch.id}')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs sm:text-sm text-slate-300 hover:bg-night-900 hover:text-white transition text-left">
+          <button type="button" onclick="openChannelView('${escapeHtml(targetKey)}')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs sm:text-sm text-slate-300 hover:bg-night-900 hover:text-white transition text-left">
             <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0 overflow-hidden" style="background-color: ${ch.avatar_color || '#3b82f6'}">
               ${avatar}
             </span>
@@ -1326,6 +1417,10 @@ create policy "Auth users manage own comment likes"
       state.currentRoute = route;
       closeMobileSidebar();
 
+      if (route === 'home' && window.location.pathname !== '/') {
+        window.history.pushState({ route: 'home' }, '', '/');
+      }
+
       if (route !== 'watch') {
         const player = document.getElementById('mainVideoPlayer');
         if (player) player.pause();
@@ -1392,7 +1487,7 @@ create policy "Auth users manage own comment likes"
         .from('videos')
         .select(`
           *,
-          profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
+          profiles:user_id (id, username, handle, avatar_color, avatar_url, is_verified),
           likes (user_id)
         `)
         .order('created_at', { ascending: false });
@@ -1409,7 +1504,7 @@ create policy "Auth users manage own comment likes"
       if (userIds.length > 0) {
         const { data: profs } = await supabaseClient
           .from('profiles')
-          .select('id, username, avatar_color, avatar_url, is_verified')
+          .select('id, username, handle, avatar_color, avatar_url, is_verified')
           .in('id', userIds);
         profileMap = new Map((profs || []).map(p => [p.id, p]));
       }
@@ -1472,7 +1567,8 @@ create policy "Auth users manage own comment likes"
           filtered = filtered.filter(v =>
             (v.title && v.title.toLowerCase().includes(q)) ||
             (v.description && v.description.toLowerCase().includes(q)) ||
-            (v.profiles && v.profiles.username && v.profiles.username.toLowerCase().includes(q))
+            (v.profiles && v.profiles.username && v.profiles.username.toLowerCase().includes(q)) ||
+            (v.profiles && v.profiles.handle && v.profiles.handle.toLowerCase().includes(q))
           );
         }
 
@@ -1495,6 +1591,7 @@ create policy "Auth users manage own comment likes"
 
     function renderVideoCard(video) {
       const creatorName = (video.profiles && video.profiles.username) || 'Solara Creator';
+      const channelKey = (video.profiles && (video.profiles.handle || video.profiles.id)) || video.user_id;
       const avatarColor = (video.profiles && video.profiles.avatar_color) || '#3b82f6';
       const avatarUrl = video.profiles && video.profiles.avatar_url;
       const isVerified = video.profiles && video.profiles.is_verified;
@@ -1521,14 +1618,14 @@ create policy "Auth users manage own comment likes"
           </div>
 
           <div class="flex gap-3 pt-3">
-            <div onclick="event.stopPropagation(); openChannelView('${video.user_id}')" title="${escapeHtml(creatorName)}" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 mt-0.5 overflow-hidden" style="background-color: ${avatarColor}">
+            <div onclick="event.stopPropagation(); openChannelView('${escapeHtml(channelKey)}')" title="${escapeHtml(creatorName)}" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 mt-0.5 overflow-hidden" style="background-color: ${avatarColor}">
               ${avatarInner}
             </div>
             <div class="min-w-0 flex-1">
               <h3 class="text-sm font-semibold text-white group-hover:text-starlight-400 transition line-clamp-2 leading-snug">
                 ${escapeHtml(video.title)}
               </h3>
-              <p onclick="event.stopPropagation(); openChannelView('${video.user_id}')" class="text-xs text-slate-400 hover:text-white mt-1 truncate flex items-center gap-1 transition">
+              <p onclick="event.stopPropagation(); openChannelView('${escapeHtml(channelKey)}')" class="text-xs text-slate-400 hover:text-white mt-1 truncate flex items-center gap-1 transition">
                 <span>${escapeHtml(creatorName)}</span>
                 ${renderVerifiedIcon(isVerified)}
               </p>
@@ -1562,7 +1659,7 @@ create policy "Auth users manage own comment likes"
           .from('videos')
           .select(`
             *,
-            profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
+            profiles:user_id (id, username, handle, avatar_color, avatar_url, is_verified),
             likes (user_id)
           `)
           .eq('id', videoId)
@@ -1579,6 +1676,7 @@ create policy "Auth users manage own comment likes"
 
         state.currentVideo = video;
         const videoType = video.video_type || 'longform';
+        const channelKey = (video.profiles && (video.profiles.handle || video.profiles.id)) || video.user_id;
 
         const player = document.getElementById('mainVideoPlayer');
         player.src = video.video_url;
@@ -1594,6 +1692,10 @@ create policy "Auth users manage own comment likes"
         const creatorName = (video.profiles && video.profiles.username) || 'Solara Creator';
         const avatarColor = (video.profiles && video.profiles.avatar_color) || '#3b82f6';
         const avatarEl = document.getElementById('watchCreatorAvatar');
+        avatarEl.onclick = () => openChannelView(channelKey);
+        const nameEl = document.getElementById('watchCreatorName');
+        nameEl.onclick = () => openChannelView(channelKey);
+
         if (video.profiles && video.profiles.avatar_url) {
           avatarEl.innerHTML = `<img src="${escapeHtml(video.profiles.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(creatorName)}" />`;
           avatarEl.style.backgroundColor = 'transparent';
@@ -1601,7 +1703,7 @@ create policy "Auth users manage own comment likes"
           avatarEl.textContent = creatorName.charAt(0).toUpperCase();
           avatarEl.style.backgroundColor = avatarColor;
         }
-        document.getElementById('watchCreatorName').innerHTML = `<span>${escapeHtml(creatorName)}</span> ${renderVerifiedIcon(video.profiles && video.profiles.is_verified)}`;
+        nameEl.innerHTML = `<span>${escapeHtml(creatorName)}</span> ${renderVerifiedIcon(video.profiles && video.profiles.is_verified)}`;
 
         const subCount = await fetchSubscriberCount(video.user_id);
         document.getElementById('watchCreatorStats').textContent =
@@ -1779,7 +1881,6 @@ create policy "Auth users manage own comment likes"
       }).join('');
     }
 
-    // Threaded Comments + Comment Likes + Creator Pin + Creator Heart
     async function loadComments(videoId) {
       const listEl = document.getElementById('commentsList');
       const countBadge = document.getElementById('commentCountBadge');
@@ -1788,7 +1889,7 @@ create policy "Auth users manage own comment likes"
         .from('comments')
         .select(`
           *,
-          profiles:user_id (id, username, avatar_color, avatar_url, is_verified),
+          profiles:user_id (id, username, handle, avatar_color, avatar_url, is_verified),
           comment_likes (user_id)
         `)
         .eq('video_id', videoId)
@@ -1840,6 +1941,7 @@ create policy "Auth users manage own comment likes"
     function renderCommentThreadItem(comment, replies, ctx) {
       const { isVideoOwner, videoOwnerId, ownerProfile } = ctx;
       const authorName = (comment.profiles && comment.profiles.username) || 'Viewer';
+      const authorKey = (comment.profiles && (comment.profiles.handle || comment.profiles.id)) || comment.user_id;
       const color = (comment.profiles && comment.profiles.avatar_color) || '#3b82f6';
       const avatarContent = (comment.profiles && comment.profiles.avatar_url)
         ? `<img src="${escapeHtml(comment.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(authorName)}" />`
@@ -1858,6 +1960,7 @@ create policy "Auth users manage own comment likes"
 
       const repliesHtml = (replies || []).map(r => {
         const rAuthor = (r.profiles && r.profiles.username) || 'Viewer';
+        const rKey = (r.profiles && (r.profiles.handle || r.profiles.id)) || r.user_id;
         const rColor = (r.profiles && r.profiles.avatar_color) || '#3b82f6';
         const rAvatar = (r.profiles && r.profiles.avatar_url)
           ? `<img src="${escapeHtml(r.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(rAuthor)}" />`
@@ -1871,12 +1974,12 @@ create policy "Auth users manage own comment likes"
         return `
           <div class="flex items-start justify-between gap-2.5 pl-3 border-l border-night-700">
             <div class="flex items-start gap-2.5 min-w-0">
-              <div onclick="openChannelView('${r.user_id}')" class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${rColor}">
+              <div onclick="openChannelView('${escapeHtml(rKey)}')" class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${rColor}">
                 ${rAvatar}
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span onclick="openChannelView('${r.user_id}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(rAuthor)} ${renderVerifiedIcon(r.profiles && r.profiles.is_verified)}</span>
+                  <span onclick="openChannelView('${escapeHtml(rKey)}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(rAuthor)} ${renderVerifiedIcon(r.profiles && r.profiles.is_verified)}</span>
                   <span class="text-[11px] text-slate-400">${formatTimeAgo(r.created_at)}</span>
                   ${r.is_hearted ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 text-[10px] font-semibold"><i class="fa-solid fa-heart"></i> Creator</span>` : ''}
                 </div>
@@ -1914,12 +2017,12 @@ create policy "Auth users manage own comment likes"
 
           <div class="flex items-start justify-between gap-3">
             <div class="flex items-start gap-3 min-w-0">
-              <div onclick="openChannelView('${comment.user_id}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${color}">
+              <div onclick="openChannelView('${escapeHtml(authorKey)}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${color}">
                 ${avatarContent}
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span onclick="openChannelView('${comment.user_id}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(authorName)} ${renderVerifiedIcon(comment.profiles && comment.profiles.is_verified)}</span>
+                  <span onclick="openChannelView('${escapeHtml(authorKey)}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(authorName)} ${renderVerifiedIcon(comment.profiles && comment.profiles.is_verified)}</span>
                   <span class="text-[11px] text-slate-400">${formatTimeAgo(comment.created_at)}</span>
                 </div>
                 <p class="text-sm text-slate-200 mt-1 break-words">${escapeHtml(comment.content)}</p>
@@ -2288,10 +2391,10 @@ create policy "Auth users manage own comment likes"
     }
 
     // =========================================================================
-    // CHANNEL VIEW & SHORTS FEED
+    // CHANNEL VIEW WITH /channel/<handle> ROUTING & SHORTS FEED
     // =========================================================================
-    async function openChannelView(creatorId) {
-      if (!creatorId) return;
+    async function openChannelView(creatorIdOrHandle, syncUrl = true) {
+      if (!creatorIdOrHandle) return;
       state.currentRoute = 'channel';
       closeMobileSidebar();
 
@@ -2307,11 +2410,25 @@ create policy "Auth users manage own comment likes"
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       try {
-        const [profileRes, videosRes, subCount] = await Promise.all([
-          supabaseClient.from('profiles').select('*').eq('id', creatorId).maybeSingle(),
+        const rawKey = String(creatorIdOrHandle).trim();
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawKey);
+        const profileQuery = isUuid
+          ? supabaseClient.from('profiles').select('*').eq('id', rawKey).maybeSingle()
+          : supabaseClient.from('profiles').select('*').ilike('handle', rawKey.replace(/^@+/, '')).maybeSingle();
+
+        const { data: foundProfile } = await profileQuery;
+        const creatorId = foundProfile ? foundProfile.id : (isUuid ? rawKey : null);
+
+        if (!creatorId) {
+          showToast('Channel not found.');
+          navigateTo('home');
+          return;
+        }
+
+        const [videosRes, subCount] = await Promise.all([
           supabaseClient
             .from('videos')
-            .select('*, profiles:user_id (id, username, avatar_color, avatar_url, is_verified), likes (user_id)')
+            .select('*, profiles:user_id (id, username, handle, avatar_color, avatar_url, is_verified), likes (user_id)')
             .eq('user_id', creatorId)
             .order('created_at', { ascending: false }),
           fetchSubscriberCount(creatorId)
@@ -2323,9 +2440,10 @@ create policy "Auth users manage own comment likes"
         const embeddedProfile = (creatorVideos[0] && creatorVideos[0].profiles) || null;
         const isCurrentUser = state.user && state.user.id === creatorId;
 
-        const profile = profileRes.data || embeddedProfile || (isCurrentUser && state.profile) || {
+        const profile = foundProfile || embeddedProfile || (isCurrentUser && state.profile) || {
           id: creatorId,
           username: 'Solara Creator',
+          handle: normalizeHandle(creatorId.slice(0, 8)),
           avatar_color: '#3b82f6',
           avatar_url: null,
           banner_url: null,
@@ -2333,9 +2451,19 @@ create policy "Auth users manage own comment likes"
           custom_links: [],
           is_verified: false
         };
+        if (!profile.handle) {
+          profile.handle = normalizeHandle(profile.username || creatorId.slice(0, 8));
+        }
 
         state.viewingChannelProfile = profile;
         state.viewingChannelVideos = creatorVideos;
+
+        if (syncUrl) {
+          const targetPath = getChannelPath(profile);
+          if (window.location.pathname !== targetPath) {
+            window.history.pushState({ route: 'channel', channelKey: profile.handle }, '', targetPath);
+          }
+        }
 
         const bannerImg = document.getElementById('channelBannerImg');
         if (profile.banner_url) {
@@ -2356,6 +2484,7 @@ create policy "Auth users manage own comment likes"
 
         document.getElementById('channelUsernameTitle').textContent = profile.username || 'Solara Creator';
         document.getElementById('channelVerifiedBadge').classList.toggle('hidden', !profile.is_verified);
+        document.getElementById('channelHandleUrlText').textContent = getChannelShareUrl(profile).replace(/^https?:\/\//, '');
 
         const { totalViews } = computeCreatorTotals(state.viewingChannelVideos);
         const vidCount = state.viewingChannelVideos.length;
@@ -2390,6 +2519,18 @@ create policy "Auth users manage own comment likes"
       } catch (err) {
         recordDiagnostic('Channel View Crash', (err && err.message) ? err.message : String(err), true);
       }
+    }
+
+    function copyCurrentChannelLink() {
+      if (!state.viewingChannelProfile) return;
+      const shareUrl = getChannelShareUrl(state.viewingChannelProfile);
+      const temp = document.createElement('input');
+      temp.value = shareUrl;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Channel link copied');
     }
 
     async function toggleSubscribeChannel() {
@@ -2450,6 +2591,7 @@ create policy "Auth users manage own comment likes"
 
       container.innerHTML = videos.map((v, idx) => {
         const creatorName = (v.profiles && v.profiles.username) || 'Solara Creator';
+        const channelKey = (v.profiles && (v.profiles.handle || v.profiles.id)) || v.user_id;
         const avatarColor = (v.profiles && v.profiles.avatar_color) || '#3b82f6';
         const avatarUrl = v.profiles && v.profiles.avatar_url;
         const isVerified = v.profiles && v.profiles.is_verified;
@@ -2486,10 +2628,10 @@ create policy "Auth users manage own comment likes"
 
             <div class="absolute bottom-5 left-4 right-20 sm:left-6 sm:max-w-lg z-10 space-y-2">
               <div class="flex items-center gap-2.5 flex-wrap">
-                <button type="button" onclick="openChannelView('${v.user_id}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden border border-white/30" style="background-color: ${avatarColor}">
+                <button type="button" onclick="openChannelView('${escapeHtml(channelKey)}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden border border-white/30" style="background-color: ${avatarColor}">
                   ${avatarInner}
                 </button>
-                <button type="button" onclick="openChannelView('${v.user_id}')" class="font-semibold text-sm text-white hover:text-starlight-400 flex items-center gap-1 truncate transition">
+                <button type="button" onclick="openChannelView('${escapeHtml(channelKey)}')" class="font-semibold text-sm text-white hover:text-starlight-400 flex items-center gap-1 truncate transition">
                   <span>@${escapeHtml(creatorName)}</span>
                   ${renderVerifiedIcon(isVerified)}
                 </button>
@@ -2656,7 +2798,7 @@ create policy "Auth users manage own comment likes"
       listEl.innerHTML = `<p class="text-xs text-slate-500">Loading comments...</p>`;
       const { data: comments } = await supabaseClient
         .from('comments')
-        .select('*, profiles:user_id (id, username, avatar_color, avatar_url, is_verified)')
+        .select('*, profiles:user_id (id, username, handle, avatar_color, avatar_url, is_verified)')
         .eq('video_id', videoId)
         .order('created_at', { ascending: false });
       const rows = comments || [];
@@ -2734,6 +2876,7 @@ create policy "Auth users manage own comment likes"
       document.getElementById('editProfileForm').reset();
       document.getElementById('editProfileErrorBox').classList.add('hidden');
       document.getElementById('editUsernameInput').value = p.username || '';
+      document.getElementById('editHandleInput').value = p.handle || normalizeHandle(p.username || state.user.id.slice(0, 6));
       document.getElementById('editBioInput').value = p.bio || '';
 
       const bannerPrev = document.getElementById('editBannerPreview');
@@ -2797,10 +2940,12 @@ create policy "Auth users manage own comment likes"
       saveBtn.textContent = 'Saving...';
       try {
         const username = document.getElementById('editUsernameInput').value.trim();
+        const handle = normalizeHandle(document.getElementById('editHandleInput').value);
         const bio = document.getElementById('editBioInput').value.trim();
         const avatarFile = document.getElementById('editAvatarInput').files[0];
         const bannerFile = document.getElementById('editBannerInput').files[0];
         if (!username) throw new Error('Channel name is required.');
+        if (!handle) throw new Error('Channel handle is required.');
 
         const customLinks = [];
         document.querySelectorAll('#customLinksEditorList .custom-link-row').forEach(row => {
@@ -2824,7 +2969,7 @@ create policy "Auth users manage own comment likes"
 
         const { data: updated, error: updateErr } = await supabaseClient
           .from('profiles')
-          .update({ username, bio, avatar_url: avatarUrl, banner_url: bannerUrl, custom_links: customLinks })
+          .update({ username, handle, bio, avatar_url: avatarUrl, banner_url: bannerUrl, custom_links: customLinks })
           .eq('id', state.user.id)
           .select()
           .single();
@@ -2834,8 +2979,11 @@ create policy "Auth users manage own comment likes"
         updateAuthUI();
         closeModal('editProfileModal');
         showToast('Channel updated');
-        if (state.currentRoute === 'channel' && state.viewingChannelProfile) await openChannelView(state.viewingChannelProfile.id);
-        else await loadCurrentFeed();
+        if (state.currentRoute === 'channel' && state.viewingChannelProfile && state.viewingChannelProfile.id === state.user.id) {
+          await openChannelView(updated.handle || updated.id, true);
+        } else {
+          await loadCurrentFeed();
+        }
       } catch (err) {
         errBox.textContent = `Save failed: ${err.message}`;
         errBox.classList.remove('hidden');
