@@ -7,25 +7,25 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: { sans: ['Roboto', 'Inter', 'sans-serif'] },
           colors: {
-            obsidian: {
-              950: '#09090b',
-              900: '#111116',
-              850: '#17171f',
-              800: '#1e1e28',
-              700: '#2b2b38'
+            night: {
+              950: '#0b0e14',
+              900: '#121722',
+              850: '#181f2e',
+              800: '#212a3e',
+              700: '#2e3a54'
             },
-            solara: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706'
+            starlight: {
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb'
             }
           }
         }
@@ -33,281 +33,356 @@
     };
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .solara-btn {
-      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    body {
+      font-family: 'Roboto', 'Inter', sans-serif;
+      background-color: #0b0e14;
     }
-    .solara-btn:hover {
-      background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 100%);
+    .night-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
     }
+    .night-btn:hover {
+      background: linear-gradient(135deg, #60a5fa 0%, #818cf8 100%);
+    }
+
+    /* Night Sky Logo + Spin & Shine Hover Animation */
+    .logo-badge {
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 25% 25%, #38bdf8 0%, #3b82f6 45%, #1e1b4b 100%);
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+    }
+    .logo-badge::after {
+      content: '';
+      position: absolute;
+      top: -60%;
+      left: -80%;
+      width: 65%;
+      height: 220%;
+      background: linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.7) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(22deg);
+      pointer-events: none;
+    }
+    .logo-trigger:hover .logo-badge {
+      transform: rotate(360deg) scale(1.08);
+      box-shadow: 0 0 18px rgba(96, 165, 250, 0.65);
+    }
+    .logo-trigger:hover .logo-badge::after {
+      animation: logoShineSweep 0.75s ease-out forwards;
+    }
+    @keyframes logoShineSweep {
+      0% { left: -80%; }
+      100% { left: 145%; }
+    }
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #111116; }
-    ::-webkit-scrollbar-thumb { background: #2b2b38; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f52; }
+    ::-webkit-scrollbar-track { background: #0b0e14; }
+    ::-webkit-scrollbar-thumb { background: #263047; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374666; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="bg-obsidian-950 text-zinc-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-solara-500 selection:text-obsidian-950">
+<body class="bg-night-950 text-slate-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-starlight-500 selection:text-white">
 
-  <!-- TOP NAVIGATION BAR (Mobile-first layout that never clips on narrow screens) -->
-  <header class="sticky top-0 z-40 h-16 bg-obsidian-950/95 backdrop-blur-md border-b border-obsidian-800 px-2.5 sm:px-5 flex items-center justify-between gap-1.5 sm:gap-3">
-    <!-- Left: Hamburger + Brand Logo -->
-    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-      <button type="button" onclick="toggleMobileSidebar()" aria-label="Toggle Menu" class="p-2 sm:p-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-obsidian-900 transition">
-        <i class="fa-solid fa-bars text-sm sm:text-base"></i>
+  <!-- TOP NAVIGATION BAR (YouTube-inspired layout) -->
+  <header class="sticky top-0 z-40 h-14 sm:h-16 bg-night-950/95 backdrop-blur-md border-b border-night-800/80 px-2.5 sm:px-4 flex items-center justify-between gap-2 sm:gap-4">
+    <!-- Left: Hamburger + Night Sky Logo -->
+    <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+      <button type="button" onclick="toggleMobileSidebar()" aria-label="Toggle Menu" class="p-2 rounded-full text-slate-300 hover:text-white hover:bg-night-850 transition">
+        <i class="fa-solid fa-bars text-base"></i>
       </button>
-      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-1.5 sm:gap-2.5 text-left group">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl solara-btn flex items-center justify-center text-obsidian-950 font-extrabold shadow-lg shadow-amber-500/20 group-hover:scale-105 transition shrink-0">
-          <i class="fa-solid fa-play text-xs sm:text-sm ml-0.5"></i>
+      <button type="button" onclick="navigateTo('home')" class="logo-trigger flex items-center gap-2 text-left">
+        <div class="logo-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-white shadow-md shadow-blue-950/60 shrink-0">
+          <i class="fa-solid fa-moon text-xs sm:text-sm"></i>
         </div>
-        <span class="text-sm sm:text-xl font-extrabold tracking-tight text-white whitespace-nowrap">
-          Solara <span class="text-solara-400">Share</span>
+        <span class="text-base sm:text-lg font-bold tracking-tight text-white whitespace-nowrap">
+          Solara<span class="text-starlight-400 font-semibold">Share</span>
         </span>
       </button>
     </div>
 
-    <!-- Center: Search Input -->
-    <div class="flex-1 min-w-0 max-w-xl mx-1 sm:mx-2">
-      <div class="relative flex items-center">
-        <input
-          id="searchInput"
-          type="text"
-          oninput="handleSearchInput(event)"
-          placeholder="Search..."
-          class="w-full min-w-0 bg-obsidian-900 border border-obsidian-800 focus:border-solara-500 rounded-full py-1.5 sm:py-2 pl-3 sm:pl-4 pr-7 sm:pr-9 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none transition"
-        />
-        <button type="button" onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-2.5 text-zinc-500 hover:text-zinc-200 p-0.5" title="Clear search">
-          <i class="fa-solid fa-xmark text-xs"></i>
-    <!-- Right: Scroll Feed Quick Pill, Setup SQL, Upload, Auth / User Menu -->
+    <!-- Center: YouTube-Style Pill Search Box with Integrated Search Button -->
+    <form onsubmit="submitSearchForm(event)" class="flex-1 min-w-0 max-w-2xl mx-1 sm:mx-4 flex items-center">
+      <div class="flex items-center w-full bg-night-900 border border-night-700 focus-within:border-starlight-500 rounded-full overflow-hidden shadow-inner">
+        <div class="relative flex-1 flex items-center min-w-0">
+          <span class="pl-3.5 text-slate-500 hidden sm:inline-flex items-center">
+            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+          </span>
+          <input
+            id="searchInput"
+            type="text"
+            oninput="handleSearchInput(event)"
+            placeholder="Search"
+            class="w-full min-w-0 bg-transparent py-1.5 sm:py-2 pl-3.5 sm:pl-2.5 pr-8 text-xs sm:text-sm text-white placeholder-slate-400 outline-none"
+          />
+          <button type="button" onclick="clearSearch()" id="clearSearchBtn" class="hidden absolute right-2 text-slate-400 hover:text-white p-1 rounded-full hover:bg-night-800" title="Clear search">
+            <i class="fa-solid fa-xmark text-xs"></i>
+          </button>
+        </div>
+        <button type="submit" aria-label="Search" title="Search" class="px-3.5 sm:px-5 py-1.5 sm:py-2 bg-night-850 hover:bg-night-800 border-l border-night-700 text-slate-200 hover:text-white transition shrink-0 flex items-center justify-center">
+          <i class="fa-solid fa-magnifying-glass text-xs sm:text-sm"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- Right: Shorts/Scroll, Create/Upload, Setup SQL, Account -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <button type="button" onclick="navigateTo('scroll')" aria-label="Scroll Feed" title="TikTok-Style Scroll Feed" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-solara-500/40 text-xs font-bold text-solara-400 transition">
-        <i class="fa-solid fa-fire-flame-curved"></i>
-        <span class="hidden sm:inline">Scroll</span>
+      <button type="button" onclick="openUploadModal()" aria-label="Create / Upload" title="Create" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 rounded-full bg-night-850 hover:bg-night-800 text-xs sm:text-sm font-medium text-slate-100 transition">
+        <i class="fa-solid fa-plus text-starlight-400"></i>
+        <span class="hidden sm:inline">Create</span>
       </button>
 
-      <button type="button" onclick="openModal('sqlSetupModal')" aria-label="Setup SQL" title="Setup SQL & Mobile Log" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 border border-obsidian-800 text-xs font-semibold text-zinc-300 transition">
-        <i class="fa-solid fa-database text-solara-400"></i>
-        <span class="hidden md:inline">Setup SQL</span>
-      </button>
-
-      <button type="button" onclick="openUploadModal()" aria-label="Upload Video" title="Upload Video" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs sm:text-sm font-bold text-solara-400 transition">
-        <i class="fa-solid fa-cloud-arrow-up"></i>
-        <span class="hidden sm:inline">Upload</span>
+      <button type="button" onclick="openModal('sqlSetupModal')" aria-label="Setup SQL" title="Database SQL & Log" class="p-2 sm:px-3 sm:py-2 rounded-full bg-night-900 hover:bg-night-850 text-xs font-medium text-slate-300 transition flex items-center gap-1.5">
+        <i class="fa-solid fa-database text-starlight-400"></i>
+        <span class="hidden lg:inline">SQL</span>
       </button>
 
       <!-- Logged Out Button -->
-      <button id="signInBtn" type="button" onclick="openAuthModal('login')" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs sm:text-sm shadow transition whitespace-nowrap">
-        Sign In
+      <button id="signInBtn" type="button" onclick="openAuthModal('login')" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-night-700 hover:bg-starlight-500/15 hover:border-starlight-400/50 text-starlight-400 font-medium text-xs sm:text-sm transition whitespace-nowrap">
+        <i class="fa-regular fa-circle-user text-sm"></i>
+        <span>Sign in</span>
       </button>
 
       <!-- Logged In User Menu -->
       <div id="userMenu" class="hidden relative">
-        <button type="button" onclick="toggleUserDropdown()" class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-obsidian-900 hover:bg-obsidian-800 border border-obsidian-800 transition">
-          <div id="navUserAvatar" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs text-obsidian-950 overflow-hidden bg-solara-500 shrink-0">U</div>
-          <span id="navUsernameText" class="hidden lg:inline text-xs font-bold text-zinc-200 max-w-[110px] truncate">Creator</span>
-          <i class="fa-solid fa-chevron-down text-[10px] text-zinc-400"></i>
+        <button type="button" onclick="toggleUserDropdown()" class="flex items-center gap-1.5 p-0.5 rounded-full hover:ring-2 hover:ring-starlight-400/60 transition">
+          <div id="navUserAvatar" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white overflow-hidden bg-starlight-600 shrink-0">U</div>
         </button>
 
-        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-56 bg-obsidian-900 border border-obsidian-700 rounded-2xl shadow-2xl py-2 z-50">
-          <div class="px-4 py-2 border-b border-obsidian-800">
-            <p id="dropdownUsername" class="text-sm font-bold text-white truncate flex items-center gap-1">Username</p>
-            <p id="dropdownEmail" class="text-xs text-zinc-400 truncate">user@example.com</p>
+        <div id="userDropdown" class="hidden absolute right-0 mt-2 w-60 bg-night-900 border border-night-700 rounded-xl shadow-2xl py-2 z-50">
+          <div class="px-4 py-2.5 border-b border-night-800">
+            <p id="dropdownUsername" class="text-sm font-semibold text-white truncate flex items-center gap-1">Username</p>
+            <p id="dropdownEmail" class="text-xs text-slate-400 truncate">user@example.com</p>
           </div>
-          <button type="button" onclick="if(state.user) openChannelView(state.user.id); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
-            <i class="fa-solid fa-id-badge w-4"></i> View My Channel
+          <button type="button" onclick="if(state.user) openChannelView(state.user.id); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-night-850 flex items-center gap-3">
+            <i class="fa-regular fa-user w-4 text-slate-400"></i> Your channel
           </button>
-          <button type="button" onclick="openEditProfileModal(); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
-            <i class="fa-solid fa-pen-to-square w-4"></i> Edit Channel &amp; Links
+          <button type="button" onclick="navigateTo('studio'); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-night-850 flex items-center gap-3">
+            <i class="fa-solid fa-clapperboard w-4 text-slate-400"></i> Solara Studio
           </button>
-          <button type="button" onclick="navigateTo('studio'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
-            <i class="fa-solid fa-clapperboard w-4"></i> My Channel / Studio
+          <button type="button" onclick="openEditProfileModal(); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-night-850 flex items-center gap-3">
+            <i class="fa-solid fa-sliders w-4 text-slate-400"></i> Customize channel
           </button>
-          <button type="button" onclick="navigateTo('liked'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 hover:text-solara-400 flex items-center gap-2.5">
-            <i class="fa-solid fa-heart w-4"></i> Liked Videos
+          <button type="button" onclick="navigateTo('subscriptions'); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-night-850 flex items-center gap-3">
+            <i class="fa-solid fa-layer-group w-4 text-slate-400"></i> Subscriptions
           </button>
-          <button type="button" onclick="openModal('sqlSetupModal'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-zinc-300 hover:bg-obsidian-800 flex items-center gap-2.5">
-            <i class="fa-solid fa-database w-4 text-solara-400"></i> Setup SQL &amp; Log
+          <button type="button" onclick="navigateTo('liked'); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-night-850 flex items-center gap-3">
+            <i class="fa-regular fa-thumbs-up w-4 text-slate-400"></i> Liked videos
           </button>
-          <button type="button" onclick="signOutUser(); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-red-400 hover:bg-obsidian-800 flex items-center gap-2.5 border-t border-obsidian-800 mt-1">
-            <i class="fa-solid fa-right-from-bracket w-4"></i> Sign Out
+          <button type="button" onclick="openModal('sqlSetupModal'); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-sm text-slate-200 hover:bg-night-850 flex items-center gap-3">
+            <i class="fa-solid fa-database w-4 text-starlight-400"></i> Setup SQL &amp; Log
+          </button>
+          <button type="button" onclick="signOutUser(); toggleUserDropdown();" class="w-full text-left px-4 py-2 text-sm text-rose-400 hover:bg-night-850 flex items-center gap-3 border-t border-night-800 mt-1">
+            <i class="fa-solid fa-arrow-right-from-bracket w-4"></i> Sign out
           </button>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN SHELL: SIDEBAR + CONTENT -->
+  <!-- MAIN SHELL: YOUTUBE-STYLE SIDEBAR + CONTENT -->
   <div class="flex-1 flex relative">
     <!-- Mobile Sidebar Backdrop -->
     <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="hidden fixed inset-0 z-30 bg-black/70 lg:hidden"></div>
 
     <!-- Left Navigation Rail -->
-    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-60 bg-obsidian-950 border-r border-obsidian-800/80 p-3 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 overflow-y-auto">
-      <div class="space-y-1">
-        <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-obsidian-850 text-solara-400 transition">
-          <i class="fa-solid fa-house w-5 text-center"></i>
-          <span>Home</span>
-        </button>
-        <button type="button" data-nav="scroll" onclick="navigateTo('scroll')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
-          <i class="fa-solid fa-fire-flame-curved w-5 text-center text-solara-400"></i>
-          <span>For You / Scroll</span>
-        </button>
-        <button type="button" data-nav="studio" onclick="navigateTo('studio')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
-          <i class="fa-solid fa-film w-5 text-center"></i>
-          <span>My Channel / Studio</span>
-        </button>
-        <button type="button" data-nav="editProfile" onclick="openEditProfileModal()" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
-          <i class="fa-solid fa-user-pen w-5 text-center"></i>
-          <span>Customize Profile</span>
-        </button>
-        <button type="button" data-nav="liked" onclick="navigateTo('liked')" class="nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition">
-          <i class="fa-solid fa-thumbs-up w-5 text-center"></i>
-          <span>Liked Videos</span>
-        </button>
+    <aside id="sidebar" class="fixed lg:sticky top-14 sm:top-16 left-0 z-30 h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] w-60 bg-night-950 border-r border-night-800/70 p-3 flex flex-col justify-between -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 overflow-y-auto">
+      <div class="space-y-4">
+        <!-- Primary Section -->
+        <div class="space-y-1">
+          <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium bg-night-850 text-white transition">
+            <i class="fa-solid fa-house w-5 text-center"></i>
+            <span>Home</span>
+          </button>
+          <button type="button" data-nav="scroll" onclick="navigateTo('scroll')" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-night-900 hover:text-white transition">
+            <i class="fa-solid fa-bolt w-5 text-center text-starlight-400"></i>
+            <span>Shorts</span>
+          </button>
+          <button type="button" data-nav="subscriptions" onclick="navigateTo('subscriptions')" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-night-900 hover:text-white transition">
+            <i class="fa-solid fa-layer-group w-5 text-center"></i>
+            <span>Subscriptions</span>
+          </button>
+        </div>
+
+        <!-- You Section -->
+        <div class="pt-3 border-t border-night-800/80 space-y-1">
+          <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">You</p>
+          <button type="button" data-nav="studio" onclick="navigateTo('studio')" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-night-900 hover:text-white transition">
+            <i class="fa-solid fa-film w-5 text-center"></i>
+            <span>Your videos</span>
+          </button>
+          <button type="button" data-nav="liked" onclick="navigateTo('liked')" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-night-900 hover:text-white transition">
+            <i class="fa-regular fa-thumbs-up w-5 text-center"></i>
+            <span>Liked videos</span>
+          </button>
+          <button type="button" data-nav="editProfile" onclick="openEditProfileModal()" class="nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-night-900 hover:text-white transition">
+            <i class="fa-solid fa-user-pen w-5 text-center"></i>
+            <span>Customize channel</span>
+          </button>
+        </div>
+
+        <!-- Subscriptions Channels List -->
+        <div class="pt-3 border-t border-night-800/80 space-y-1">
+          <div class="px-3 pb-1 flex items-center justify-between">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Subscriptions</p>
+            <span id="sidebarSubCount" class="text-[11px] text-slate-500">0</span>
+          </div>
+          <div id="sidebarSubscriptionsList" class="space-y-0.5">
+            <p class="px-3 py-1.5 text-xs text-slate-500">Sign in to see channels you follow.</p>
+          </div>
+        </div>
       </div>
 
       <!-- Footer Links -->
-      <div class="pt-4 mt-4 border-t border-obsidian-800/80 px-2 space-y-2 text-[11px] text-zinc-500">
+      <div class="pt-4 mt-4 border-t border-night-800/80 px-2 space-y-2 text-[11px] text-slate-500">
         <div class="flex items-center justify-between gap-2">
-          <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 text-zinc-400 truncate">
-            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span> Connecting...
+          <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 text-slate-400 truncate">
+            <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span> Connecting...
           </span>
-          <button type="button" onclick="openModal('cookieModal')" class="hover:text-zinc-300 underline shrink-0">Cookies</button>
+          <button type="button" onclick="openModal('cookieModal')" class="hover:text-slate-300 underline shrink-0">Cookies</button>
         </div>
-        <p class="text-zinc-600">© Solara Share</p>
+        <p class="text-slate-600">© 2026 Solara Share</p>
       </div>
     </aside>
 
     <!-- Main Content Area -->
-    <main id="mainContentContainer" class="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-[1600px] mx-auto w-full">
+    <main id="mainContentContainer" class="flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1680px] mx-auto w-full">
 
       <!-- Optional Schema Setup Notice -->
-      <div id="schemaNoticeBanner" class="hidden mb-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="schemaNoticeBanner" class="hidden mb-5 p-3.5 rounded-xl bg-night-900 border border-starlight-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-start sm:items-center gap-3">
-          <i class="fa-solid fa-triangle-exclamation text-solara-400 text-lg mt-0.5 sm:mt-0"></i>
+          <i class="fa-solid fa-circle-info text-starlight-400 text-base mt-0.5 sm:mt-0"></i>
           <div>
-            <p class="text-sm font-bold text-white">Supabase setup or connection check needed</p>
-            <p id="schemaNoticeDetail" class="text-xs text-zinc-300">Run the SQL script in your Supabase SQL Editor so tables, columns, and storage buckets exist.</p>
+            <p class="text-sm font-semibold text-white">Database setup check</p>
+            <p id="schemaNoticeDetail" class="text-xs text-slate-300">Run the SQL script in your Supabase SQL Editor so tables, subscriptions, and buckets exist.</p>
           </div>
         </div>
-        <button type="button" onclick="openModal('sqlSetupModal')" class="px-4 py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs shrink-0">
+        <button type="button" onclick="openModal('sqlSetupModal')" class="px-4 py-2 rounded-lg night-btn text-white font-semibold text-xs shrink-0">
           View Setup SQL
         </button>
       </div>
 
       <!-- ================================================================= -->
-      <!-- VIEW 1: FEED GRID VIEW (Home, Studio, Liked)                      -->
+      <!-- VIEW 1: FEED GRID VIEW (Home, Subscriptions, Studio, Liked)       -->
       <!-- ================================================================= -->
       <section id="feedView">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div>
-            <h1 id="feedHeading" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Recommended Videos</h1>
-            <p id="feedSubheading" class="text-xs sm:text-sm text-zinc-400 mt-0.5">Fresh uploads from creators across Solara Share</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Quick Toggle into Vertical Scroll Mode -->
-            <button type="button" onclick="navigateTo('scroll')" class="px-3 py-1.5 rounded-xl solara-btn text-obsidian-950 text-xs font-extrabold flex items-center gap-1.5 shadow transition">
-              <i class="fa-solid fa-fire-flame-curved"></i> Scroll Mode
+        <!-- YouTube-style Filter Chips Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" data-sort="newest" onclick="setFeedSort('newest')" class="feed-sort-btn px-3.5 py-1.5 rounded-lg bg-white text-night-950 text-xs font-semibold transition whitespace-nowrap">
+              All / Latest
             </button>
-            <!-- Video Sort Filter Controls -->
-            <div class="inline-flex bg-obsidian-900 border border-obsidian-800 rounded-xl p-1 text-xs font-semibold">
-              <button type="button" data-sort="newest" onclick="setFeedSort('newest')" class="feed-sort-btn px-3 py-1 rounded-lg bg-obsidian-800 text-solara-400 transition">Newest</button>
-              <button type="button" data-sort="popular" onclick="setFeedSort('popular')" class="feed-sort-btn px-3 py-1 rounded-lg text-zinc-400 hover:text-white transition">Most Popular</button>
-              <button type="button" data-sort="oldest" onclick="setFeedSort('oldest')" class="feed-sort-btn px-3 py-1 rounded-lg text-zinc-400 hover:text-white transition">Oldest</button>
-            </div>
-            <button type="button" onclick="loadCurrentFeed()" class="px-3 py-1.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs text-zinc-300 flex items-center gap-1.5 transition">
+            <button type="button" data-sort="popular" onclick="setFeedSort('popular')" class="feed-sort-btn px-3.5 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+              Popular
+            </button>
+            <button type="button" data-sort="oldest" onclick="setFeedSort('oldest')" class="feed-sort-btn px-3.5 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+              Oldest
+            </button>
+            <button type="button" onclick="navigateTo('subscriptions')" class="px-3.5 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap">
+              Subscriptions
+            </button>
+            <button type="button" onclick="navigateTo('scroll')" class="px-3.5 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-starlight-400 text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt"></i> Shorts
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="feedHeading" class="text-sm font-bold text-white hidden sm:inline">Home</span>
+            <button type="button" onclick="loadCurrentFeed()" class="px-3 py-1.5 rounded-lg bg-night-900 hover:bg-night-850 border border-night-800 text-xs text-slate-300 flex items-center gap-1.5 transition">
               <i class="fa-solid fa-rotate-right"></i> Refresh
             </button>
           </div>
         </div>
 
-        <!-- Single Subtle Dismissible Banner Ad -->
-        <div id="slimBannerAd" class="mb-6 px-4 py-2.5 rounded-2xl bg-obsidian-900/90 border border-obsidian-800 flex items-center justify-between gap-3">
+        <p id="feedSubheading" class="text-xs text-slate-400 mb-4 hidden"></p>
+
+        <!-- Single Subtle Dismissible Banner -->
+        <div id="slimBannerAd" class="mb-5 px-4 py-2.5 rounded-xl bg-night-900/90 border border-night-800 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="px-2 py-0.5 rounded bg-obsidian-800 text-[10px] font-bold uppercase tracking-wider text-solara-400 shrink-0">Sponsored</span>
-            <p class="text-xs text-zinc-300 truncate">
-              Share crisp videos with your community on <strong class="text-white">Solara Share</strong> — creator-first &amp; distraction-free.
+            <span class="px-2 py-0.5 rounded bg-night-800 text-[10px] font-bold uppercase tracking-wider text-starlight-400 shrink-0">Featured</span>
+            <p class="text-xs text-slate-300 truncate">
+              Subscribe to your favorite creators on <strong class="text-white">Solara Share</strong> to build your personal feed.
             </p>
           </div>
-          <button type="button" onclick="dismissBannerAd()" aria-label="Dismiss sponsored banner" class="text-zinc-500 hover:text-zinc-200 p-1 rounded-lg hover:bg-obsidian-800 transition shrink-0">
+          <button type="button" onclick="dismissBannerAd()" aria-label="Dismiss banner" class="text-slate-500 hover:text-slate-200 p-1 rounded-lg hover:bg-night-800 transition shrink-0">
             <i class="fa-solid fa-xmark text-xs"></i>
           </button>
         </div>
 
         <!-- Loading Skeleton Grid -->
-        <div id="feedLoadingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div id="feedLoadingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7">
           <div class="space-y-3 animate-pulse">
-            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="aspect-video rounded-xl bg-night-900"></div>
             <div class="flex gap-3">
-              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="w-9 h-9 rounded-full bg-night-900 shrink-0"></div>
               <div class="flex-1 space-y-2">
-                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
-                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+                <div class="h-4 bg-night-900 rounded w-3/4"></div>
+                <div class="h-3 bg-night-900 rounded w-1/2"></div>
               </div>
             </div>
           </div>
           <div class="space-y-3 animate-pulse">
-            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="aspect-video rounded-xl bg-night-900"></div>
             <div class="flex gap-3">
-              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="w-9 h-9 rounded-full bg-night-900 shrink-0"></div>
               <div class="flex-1 space-y-2">
-                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
-                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+                <div class="h-4 bg-night-900 rounded w-3/4"></div>
+                <div class="h-3 bg-night-900 rounded w-1/2"></div>
               </div>
             </div>
           </div>
           <div class="space-y-3 animate-pulse">
-            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="aspect-video rounded-xl bg-night-900"></div>
             <div class="flex gap-3">
-              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="w-9 h-9 rounded-full bg-night-900 shrink-0"></div>
               <div class="flex-1 space-y-2">
-                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
-                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+                <div class="h-4 bg-night-900 rounded w-3/4"></div>
+                <div class="h-3 bg-night-900 rounded w-1/2"></div>
               </div>
             </div>
           </div>
           <div class="space-y-3 animate-pulse">
-            <div class="aspect-video rounded-2xl bg-obsidian-900"></div>
+            <div class="aspect-video rounded-xl bg-night-900"></div>
             <div class="flex gap-3">
-              <div class="w-9 h-9 rounded-full bg-obsidian-900 shrink-0"></div>
+              <div class="w-9 h-9 rounded-full bg-night-900 shrink-0"></div>
               <div class="flex-1 space-y-2">
-                <div class="h-4 bg-obsidian-900 rounded w-3/4"></div>
-                <div class="h-3 bg-obsidian-900 rounded w-1/2"></div>
+                <div class="h-4 bg-night-900 rounded w-3/4"></div>
+                <div class="h-3 bg-night-900 rounded w-1/2"></div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Videos Grid -->
-        <div id="videosGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        <div id="videosGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7"></div>
 
         <!-- Empty State -->
-        <div id="feedEmptyState" class="hidden py-16 text-center bg-obsidian-900/50 border border-obsidian-800 rounded-3xl px-4">
-          <div class="w-14 h-14 rounded-2xl bg-obsidian-850 text-solara-400 flex items-center justify-center mx-auto mb-3 text-xl">
+        <div id="feedEmptyState" class="hidden py-16 text-center bg-night-900/50 border border-night-800 rounded-2xl px-4">
+          <div class="w-12 h-12 rounded-full bg-night-850 text-starlight-400 flex items-center justify-center mx-auto mb-3 text-lg">
             <i class="fa-solid fa-film"></i>
           </div>
-          <h3 id="emptyStateTitle" class="text-lg font-bold text-white">No videos found</h3>
-          <p id="emptyStateDesc" class="text-sm text-zinc-400 mt-1 max-w-md mx-auto">Be the first to upload a video to Solara Share or try a different search filter.</p>
-          <button type="button" onclick="openUploadModal()" class="mt-4 px-5 py-2.5 rounded-xl solara-btn text-obsidian-950 font-bold text-sm">
-            Upload a Video
+          <h3 id="emptyStateTitle" class="text-base font-bold text-white">No videos found</h3>
+          <p id="emptyStateDesc" class="text-xs sm:text-sm text-slate-400 mt-1 max-w-md mx-auto">Upload a video or subscribe to creators to populate this feed.</p>
+          <button type="button" onclick="openUploadModal()" class="mt-4 px-5 py-2 rounded-full night-btn text-white font-semibold text-xs sm:text-sm">
+            Upload video
           </button>
         </div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW 2: WATCH VIDEO VIEW (Player, Actions, Comments, Recommended) -->
+      <!-- VIEW 2: WATCH VIDEO VIEW (YouTube-Style Player & Channel Row)     -->
       <!-- ================================================================= -->
       <section id="watchView" class="hidden">
-        <button type="button" onclick="navigateTo('home')" class="mb-4 inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-solara-400 transition">
-          <i class="fa-solid fa-arrow-left"></i> Back to Feed
-        </button>
-
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <!-- Primary Column: Player + Metadata + Creator Controls + Comments -->
-          <div class="xl:col-span-2 space-y-4">
+          <!-- Primary Column -->
+          <div class="xl:col-span-2 space-y-3.5">
             <!-- Video Player Wrapper -->
-            <div id="playerContainer" class="relative bg-black rounded-2xl overflow-hidden border border-obsidian-800 shadow-2xl">
+            <div id="playerContainer" class="relative bg-black rounded-xl overflow-hidden border border-night-800 shadow-xl">
               <video
                 id="mainVideoPlayer"
                 playsinline
@@ -317,24 +392,24 @@
                 class="w-full aspect-video max-h-[72vh] bg-black block"
               ></video>
 
-              <!-- Custom Overlay Controls Bar (Fullscreen, Theater, Speed, Autoplay) -->
-              <div class="bg-obsidian-900/95 border-t border-obsidian-800 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <!-- Compact Overlay Controls Bar -->
+              <div class="bg-night-900 border-t border-night-800 px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="cyclePlaybackSpeed()" class="px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 text-zinc-200 font-semibold transition" title="Playback Speed">
-                    Speed: <span id="playbackSpeedLabel" class="text-solara-400">1x</span>
+                  <button type="button" onclick="cyclePlaybackSpeed()" class="px-2.5 py-1 rounded-md bg-night-850 hover:bg-night-800 text-slate-200 font-medium transition">
+                    Speed: <span id="playbackSpeedLabel" class="text-starlight-400">1x</span>
                   </button>
-                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian-850 text-zinc-300 cursor-pointer select-none">
-                    <input id="autoplayNextToggle" type="checkbox" checked class="accent-amber-500 rounded" />
-                    <span>Autoplay Next</span>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-night-850 text-slate-300 cursor-pointer select-none">
+                    <input id="autoplayNextToggle" type="checkbox" checked class="accent-blue-500 rounded" />
+                    <span>Autoplay</span>
                   </label>
                 </div>
 
                 <div class="flex items-center gap-2">
-                  <button type="button" onclick="toggleTheaterMode()" class="px-2.5 py-1 rounded-lg bg-obsidian-850 hover:bg-obsidian-800 text-zinc-200 font-semibold flex items-center gap-1.5 transition" title="Theater Mode">
+                  <button type="button" onclick="toggleTheaterMode()" class="px-2.5 py-1 rounded-md bg-night-850 hover:bg-night-800 text-slate-200 font-medium flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-tv"></i>
                     <span class="hidden sm:inline">Theater</span>
                   </button>
-                  <button type="button" onclick="togglePlayerFullscreen()" class="px-3 py-1 rounded-lg solara-btn text-obsidian-950 font-bold flex items-center gap-1.5 transition" title="Fullscreen (F)">
+                  <button type="button" onclick="togglePlayerFullscreen()" class="px-3 py-1 rounded-md bg-night-800 hover:bg-night-700 text-white font-medium flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-expand"></i>
                     <span>Fullscreen</span>
                   </button>
@@ -343,24 +418,27 @@
             </div>
 
             <!-- Video Title -->
-            <h1 id="watchVideoTitle" class="text-lg sm:text-2xl font-extrabold text-white leading-snug">Video Title</h1>
+            <h1 id="watchVideoTitle" class="text-lg sm:text-xl font-bold text-white leading-snug">Video Title</h1>
 
-            <!-- Creator Row & Action Buttons -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-obsidian-800">
-              <div class="flex flex-wrap items-center gap-3">
-                <div id="watchCreatorAvatar" onclick="if(state.currentVideo) openChannelView(state.currentVideo.user_id)" title="View Channel" class="w-11 h-11 rounded-full flex items-center justify-center font-bold text-obsidian-950 text-base shrink-0 cursor-pointer overflow-hidden border border-obsidian-700">C</div>
-                <div>
-                  <p id="watchCreatorName" onclick="if(state.currentVideo) openChannelView(state.currentVideo.user_id)" class="font-bold text-white hover:text-solara-400 cursor-pointer text-sm sm:text-base flex items-center gap-1.5 transition">Creator Name</p>
-                  <p id="watchCreatorStats" class="text-xs text-zinc-400">0 total views • 0 total likes</p>
+            <!-- YouTube-Style Creator Row + Subscribe Button + Like/Share Pills -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div id="watchCreatorAvatar" onclick="if(state.currentVideo) openChannelView(state.currentVideo.user_id)" title="View Channel" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm shrink-0 cursor-pointer overflow-hidden bg-starlight-600">C</div>
+                <div class="min-w-0">
+                  <p id="watchCreatorName" onclick="if(state.currentVideo) openChannelView(state.currentVideo.user_id)" class="font-semibold text-white hover:text-starlight-400 cursor-pointer text-sm sm:text-base flex items-center gap-1.5 truncate transition">Creator Name</p>
+                  <p id="watchCreatorStats" class="text-xs text-slate-400">0 subscribers</p>
                 </div>
+                <button id="watchSubscribeBtn" type="button" onclick="toggleSubscribeCurrentCreator()" class="ml-2 px-4 py-2 rounded-full bg-white hover:bg-slate-200 text-night-950 font-semibold text-xs sm:text-sm transition shrink-0">
+                  Subscribe
+                </button>
               </div>
 
               <div class="flex items-center gap-2 flex-wrap">
-                <button id="likeVideoBtn" type="button" onclick="toggleLikeVideo()" class="px-4 py-2 rounded-full bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs sm:text-sm font-bold text-zinc-200 flex items-center gap-2 transition">
+                <button id="likeVideoBtn" type="button" onclick="toggleLikeVideo()" class="px-4 py-2 rounded-full bg-night-850 hover:bg-night-800 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-2 transition">
                   <i id="likeVideoIcon" class="fa-regular fa-thumbs-up"></i>
                   <span id="likeVideoCount">0</span>
                 </button>
-                <button type="button" onclick="shareCurrentVideo()" class="px-4 py-2 rounded-full bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-xs sm:text-sm font-semibold text-zinc-200 flex items-center gap-2 transition">
+                <button type="button" onclick="shareCurrentVideo()" class="px-4 py-2 rounded-full bg-night-850 hover:bg-night-800 text-xs sm:text-sm font-medium text-slate-100 flex items-center gap-2 transition">
                   <i class="fa-solid fa-share"></i>
                   <span>Share</span>
                 </button>
@@ -368,72 +446,68 @@
             </div>
 
             <!-- Creator Controls Panel (Only visible to the video owner) -->
-            <div id="creatorControlsPanel" class="hidden p-4 rounded-2xl bg-obsidian-900 border border-solara-500/30 space-y-4">
+            <div id="creatorControlsPanel" class="hidden p-4 rounded-xl bg-night-900 border border-night-700 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-solara-500/20 text-solara-400 text-xs font-bold">
-                    <i class="fa-solid fa-shield-halved mr-1"></i> Creator Controls
-                  </span>
-                  <span class="text-xs text-zinc-400">Manage this video &amp; comment filters</span>
-                </div>
-                <button type="button" onclick="openDeleteVideoModal()" class="px-3.5 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-400 text-xs font-bold flex items-center gap-1.5 transition">
-                  <i class="fa-solid fa-trash"></i> Delete Video
+                <span class="text-xs font-semibold text-starlight-400 flex items-center gap-1.5">
+                  <i class="fa-solid fa-sliders"></i> Creator Video Settings
+                </span>
+                <button type="button" onclick="openDeleteVideoModal()" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <i class="fa-solid fa-trash"></i> Delete video
                 </button>
               </div>
 
-              <!-- Banned Words Manager -->
-              <div class="pt-3 border-t border-obsidian-800 space-y-2.5">
-                <label class="block text-xs font-bold text-zinc-300">Banned Comment Words (blocked automatically in comments)</label>
+              <div class="pt-2.5 border-t border-night-800 space-y-2">
+                <label class="block text-xs font-medium text-slate-300">Blocked comment words</label>
                 <div class="flex gap-2">
                   <input
                     id="bannedWordInput"
                     type="text"
-                    placeholder="Add a banned word or phrase..."
+                    placeholder="Add word or phrase..."
                     onkeydown="if(event.key==='Enter'){event.preventDefault();addBannedWord();}"
-                    class="flex-1 bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+                    class="flex-1 bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3 py-1.5 text-xs text-white outline-none"
                   />
-                  <button type="button" onclick="addBannedWord()" class="px-4 py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs shrink-0">
-                    Add Word
+                  <button type="button" onclick="addBannedWord()" class="px-3.5 py-1.5 rounded-lg night-btn text-white font-semibold text-xs shrink-0">
+                    Add
                   </button>
                 </div>
-                <div id="bannedWordsChips" class="flex flex-wrap gap-2 pt-1"></div>
+                <div id="bannedWordsChips" class="flex flex-wrap gap-1.5 pt-1"></div>
               </div>
             </div>
 
-            <!-- Video Description Box -->
-            <div class="p-4 rounded-2xl bg-obsidian-900 border border-obsidian-800/90 space-y-2">
-              <div class="flex items-center gap-3 text-xs sm:text-sm font-bold text-zinc-200">
+            <!-- YouTube-Style Collapsible Description Box -->
+            <div class="p-3.5 rounded-xl bg-night-900 hover:bg-night-850/80 transition space-y-1.5">
+              <div class="flex items-center gap-2 text-xs font-semibold text-slate-200">
                 <span id="watchViewsText">0 views</span>
                 <span>•</span>
                 <span id="watchDateText">Just now</span>
               </div>
-              <p id="watchDescriptionText" class="text-sm text-zinc-300 whitespace-pre-line leading-relaxed"></p>
+              <p id="watchDescriptionText" class="text-sm text-slate-300 whitespace-pre-line leading-relaxed"></p>
             </div>
 
             <!-- Comments Section -->
-            <div class="pt-2 space-y-4">
-              <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <div class="pt-3 space-y-4">
+              <h2 class="text-base font-bold text-white flex items-center gap-2">
+                <span id="commentCountBadge">0</span>
                 <span>Comments</span>
-                <span id="commentCountBadge" class="text-sm font-semibold text-zinc-400">(0)</span>
               </h2>
 
               <!-- Add Comment Form -->
               <form onsubmit="submitComment(event)" class="flex items-start gap-3">
-                <div id="commentCurrentUserAvatar" class="w-9 h-9 rounded-full bg-obsidian-800 flex items-center justify-center font-bold text-xs text-zinc-400 shrink-0 mt-0.5 overflow-hidden">?</div>
+                <div id="commentCurrentUserAvatar" class="w-9 h-9 rounded-full bg-night-850 flex items-center justify-center font-bold text-xs text-slate-400 shrink-0 mt-0.5 overflow-hidden">?</div>
                 <div class="flex-1 space-y-2">
                   <input
                     id="commentInput"
                     type="text"
                     required
-                    placeholder="Add a public comment..."
-                    class="w-full bg-transparent border-b border-obsidian-700 focus:border-solara-500 py-2 text-sm text-white placeholder-zinc-500 outline-none transition"
+                    placeholder="Add a comment..."
+                    class="w-full bg-transparent border-b border-night-700 focus:border-white py-1.5 text-sm text-white placeholder-slate-500 outline-none transition"
                   />
-                  <div id="commentFilterError" class="hidden text-xs text-red-400 font-medium"></div>
+                  <div id="commentFilterError" class="hidden text-xs text-rose-400 font-medium"></div>
                   <div class="flex justify-end gap-2">
-                    <button type="button" onclick="document.getElementById('commentInput').value=''; document.getElementById('commentFilterError').classList.add('hidden');" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white">
+                    <button type="button" onclick="document.getElementById('commentInput').value=''; document.getElementById('commentFilterError').classList.add('hidden');" class="px-3.5 py-1.5 rounded-full text-xs font-medium text-slate-300 hover:bg-night-850">
                       Cancel
                     </button>
-                    <button type="submit" class="px-4 py-1.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs">
+                    <button type="submit" class="px-4 py-1.5 rounded-full night-btn text-white font-semibold text-xs">
                       Comment
                     </button>
                   </div>
@@ -441,140 +515,119 @@
               </form>
 
               <!-- Comments List -->
-              <div id="commentsList" class="space-y-3 pt-2"></div>
+              <div id="commentsList" class="space-y-4 pt-2"></div>
             </div>
           </div>
 
-          <!-- Secondary Column: Recommended Videos Sidebar -->
-          <aside class="space-y-3">
-            <h3 class="text-sm font-bold uppercase tracking-wider text-zinc-400 px-1">Recommended Videos</h3>
-            <div id="recommendedVideosList" class="space-y-3"></div>
+          <!-- Secondary Column: Up Next Sidebar -->
+          <aside class="space-y-2.5">
+            <div id="recommendedVideosList" class="space-y-2.5"></div>
           </aside>
         </div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW 3: CHANNEL PROFILE PAGE (Banner, PFP, Bio, 10 Links, Videos) -->
+      <!-- VIEW 3: CHANNEL PROFILE PAGE (YouTube Channel Header + Subscribe) -->
       <!-- ================================================================= -->
-      <section id="channelView" class="hidden space-y-6">
-        <button type="button" onclick="navigateTo('home')" class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-400 hover:text-solara-400 transition">
-          <i class="fa-solid fa-arrow-left"></i> Back to Home
-        </button>
+      <section id="channelView" class="hidden space-y-5">
+        <!-- Banner Image -->
+        <div id="channelBannerContainer" class="relative h-32 sm:h-48 md:h-56 w-full rounded-2xl bg-gradient-to-r from-night-900 via-blue-950/60 to-indigo-950/60 overflow-hidden">
+          <img id="channelBannerImg" class="hidden w-full h-full object-cover" alt="Channel Banner" />
+        </div>
 
-        <div class="bg-obsidian-900 border border-obsidian-800 rounded-3xl overflow-hidden shadow-2xl">
-          <!-- Banner Image -->
-          <div id="channelBannerContainer" class="relative h-36 sm:h-52 md:h-60 w-full bg-gradient-to-r from-obsidian-950 via-amber-950/40 to-obsidian-900 overflow-hidden">
-            <img id="channelBannerImg" class="hidden w-full h-full object-cover" alt="Channel Banner" />
-            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-transparent to-transparent"></div>
-          </div>
-
-          <!-- Profile Info Row -->
-          <div class="px-5 sm:px-8 pb-6 -mt-12 sm:-mt-14 relative z-10">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-              <div class="flex flex-col sm:flex-row sm:items-end gap-4">
-                <div id="channelAvatarContainer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-obsidian-900 bg-solara-500 flex items-center justify-center font-extrabold text-3xl text-obsidian-950 overflow-hidden shadow-xl shrink-0">
-                  C
-                </div>
-                <div class="space-y-1 pb-1">
-                  <div class="flex items-center gap-2 flex-wrap">
-                    <h1 id="channelUsernameTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Creator Name</h1>
-                    <span id="channelVerifiedBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-sky-400 text-xs font-bold" title="Verified Creator">
-                      <i class="fa-solid fa-circle-check"></i> Verified
-                    </span>
-                  </div>
-                  <div class="flex items-center gap-3 text-xs sm:text-sm text-zinc-400 font-medium flex-wrap">
-                    <span id="channelTotalViewsText">0 total views</span>
-                    <span>•</span>
-                    <span id="channelTotalLikesText">0 total likes</span>
-                    <span>•</span>
-                    <span id="channelVideoCountText">0 videos</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2.5">
-                <button id="channelEditBtn" type="button" onclick="openEditProfileModal()" class="hidden px-4 py-2.5 rounded-full bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-zinc-100 font-bold text-xs sm:text-sm flex items-center gap-2 transition">
-                  <i class="fa-solid fa-pen"></i> Customize Channel
-                </button>
-              </div>
+        <!-- Profile Header Row -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-1">
+          <div class="flex items-center gap-4">
+            <div id="channelAvatarContainer" class="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-starlight-600 flex items-center justify-center font-bold text-2xl sm:text-4xl text-white overflow-hidden shrink-0">
+              C
             </div>
-
-            <!-- Bio & Up to 10 Custom Links -->
-            <div class="mt-5 pt-5 border-t border-obsidian-800/80 grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <div class="lg:col-span-2 space-y-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">About Channel</h3>
-                <p id="channelBioText" class="text-sm text-zinc-300 whitespace-pre-line leading-relaxed">
-                  Welcome to my official Solara Share channel!
-                </p>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id="channelUsernameTitle" class="text-xl sm:text-3xl font-bold text-white tracking-tight">Creator Name</h1>
+                <span id="channelVerifiedBadge" class="hidden text-slate-300 text-sm" title="Verified">
+                  <i class="fa-solid fa-circle-check text-starlight-400"></i>
+                </span>
               </div>
-
-              <div id="channelLinksSection" class="space-y-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Links</h3>
+              <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-400 flex-wrap">
+                <span id="channelSubscribersCountText" class="font-medium text-slate-200">0 subscribers</span>
+                <span>•</span>
+                <span id="channelVideoCountText">0 videos</span>
+                <span>•</span>
+                <span id="channelTotalViewsText">0 views</span>
+              </div>
+              <p id="channelBioText" class="text-xs sm:text-sm text-slate-400 line-clamp-2 max-w-2xl pt-0.5">
+                Welcome to my Solara Share channel!
+              </p>
+              <div id="channelLinksSection" class="pt-1">
                 <div id="channelLinksGrid" class="flex flex-wrap gap-2"></div>
               </div>
             </div>
           </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button id="channelSubscribeBtn" type="button" onclick="toggleSubscribeChannel()" class="px-5 py-2.5 rounded-full bg-white hover:bg-slate-200 text-night-950 font-semibold text-xs sm:text-sm transition">
+              Subscribe
+            </button>
+            <button id="channelEditBtn" type="button" onclick="openEditProfileModal()" class="hidden px-4 py-2.5 rounded-full bg-night-850 hover:bg-night-800 text-slate-100 font-semibold text-xs sm:text-sm flex items-center gap-2 transition">
+              Customize channel
+            </button>
+          </div>
         </div>
 
-        <!-- Channel Videos Filter Bar -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <h2 class="text-xl font-extrabold text-white">Channel Videos</h2>
-          <div class="inline-flex bg-obsidian-900 border border-obsidian-800 rounded-xl p-1 text-xs font-semibold self-start">
-            <button type="button" data-ch-sort="newest" onclick="setChannelSort('newest')" class="ch-sort-btn px-3.5 py-1.5 rounded-lg bg-obsidian-800 text-solara-400 transition">Newest</button>
-            <button type="button" data-ch-sort="popular" onclick="setChannelSort('popular')" class="ch-sort-btn px-3.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Most Popular</button>
-            <button type="button" data-ch-sort="oldest" onclick="setChannelSort('oldest')" class="ch-sort-btn px-3.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition">Oldest</button>
+        <!-- Channel Tabs & Sort Bar -->
+        <div class="border-b border-night-800 flex items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-6 text-sm font-semibold">
+            <span class="py-2.5 border-b-2 border-white text-white">Videos</span>
+          </div>
+          <div class="flex items-center gap-1.5 pb-2 text-xs font-medium">
+            <button type="button" data-ch-sort="newest" onclick="setChannelSort('newest')" class="ch-sort-btn px-3 py-1 rounded-lg bg-white text-night-950 transition">Latest</button>
+            <button type="button" data-ch-sort="popular" onclick="setChannelSort('popular')" class="ch-sort-btn px-3 py-1 rounded-lg bg-night-850 text-slate-300 hover:text-white transition">Popular</button>
+            <button type="button" data-ch-sort="oldest" onclick="setChannelSort('oldest')" class="ch-sort-btn px-3 py-1 rounded-lg bg-night-850 text-slate-300 hover:text-white transition">Oldest</button>
           </div>
         </div>
 
         <!-- Channel Videos Grid -->
-        <div id="channelVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-        <div id="channelVideosEmpty" class="hidden py-12 text-center bg-obsidian-900/50 border border-obsidian-800 rounded-2xl">
-          <p class="text-sm text-zinc-400">This channel hasn't uploaded any videos yet.</p>
+        <div id="channelVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-7"></div>
+        <div id="channelVideosEmpty" class="hidden py-12 text-center bg-night-900/50 border border-night-800 rounded-xl">
+          <p class="text-sm text-slate-400">This channel hasn't uploaded any videos yet.</p>
         </div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW 4: TIKTOK-STYLE VERTICAL SNAP-SCROLL FEED                    -->
+      <!-- VIEW 4: SHORTS VERTICAL SNAP-SCROLL FEED                          -->
       <!-- ================================================================= -->
-      <section id="scrollView" class="hidden relative w-full h-[calc(100vh-4rem)] bg-black overflow-hidden">
-        <!-- Floating Top Controls inside Scroll View -->
+      <section id="scrollView" class="hidden relative w-full h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-4rem)] bg-black overflow-hidden">
         <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
-          <button type="button" onclick="navigateTo('home')" class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-bold text-white flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-arrow-left text-solara-400"></i> Grid Feed
+          <button type="button" onclick="navigateTo('home')" class="pointer-events-auto px-3.5 py-1.5 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-arrow-left text-starlight-400"></i> Home
           </button>
 
           <div class="pointer-events-auto flex items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-[11px] font-bold text-solara-400">
-              <i class="fa-solid fa-fire-flame-curved mr-1"></i> For You
-            </span>
             <button type="button" id="scrollMuteToggleBtn" onclick="toggleScrollMute()" class="w-9 h-9 rounded-full bg-black/65 hover:bg-black/85 backdrop-blur-md border border-white/15 text-white flex items-center justify-center transition" title="Mute / Unmute">
               <i id="scrollMuteIcon" class="fa-solid fa-volume-xmark text-sm"></i>
             </button>
           </div>
         </div>
 
-        <!-- Desktop Up / Down Quick Scroll Navigation -->
         <div class="hidden md:flex flex-col gap-2.5 absolute right-6 top-1/2 -translate-y-1/2 z-20">
-          <button type="button" onclick="stepScrollFeed(-1)" aria-label="Previous Video" title="Previous Video (Up Arrow)" class="w-11 h-11 rounded-full bg-obsidian-900/85 hover:bg-obsidian-800 border border-obsidian-700 text-zinc-200 hover:text-solara-400 flex items-center justify-center shadow-lg transition">
+          <button type="button" onclick="stepScrollFeed(-1)" aria-label="Previous Video" class="w-11 h-11 rounded-full bg-night-900/85 hover:bg-night-800 border border-night-700 text-slate-200 hover:text-white flex items-center justify-center shadow-lg transition">
             <i class="fa-solid fa-chevron-up"></i>
           </button>
-          <button type="button" onclick="stepScrollFeed(1)" aria-label="Next Video" title="Next Video (Down Arrow)" class="w-11 h-11 rounded-full bg-obsidian-900/85 hover:bg-obsidian-800 border border-obsidian-700 text-zinc-200 hover:text-solara-400 flex items-center justify-center shadow-lg transition">
+          <button type="button" onclick="stepScrollFeed(1)" aria-label="Next Video" class="w-11 h-11 rounded-full bg-night-900/85 hover:bg-night-800 border border-night-700 text-slate-200 hover:text-white flex items-center justify-center shadow-lg transition">
             <i class="fa-solid fa-chevron-down"></i>
           </button>
         </div>
 
-        <!-- Snap-Scroll Container -->
         <div id="scrollFeedContainer" class="snap-y snap-mandatory overflow-y-scroll h-full w-full no-scrollbar"></div>
 
-        <!-- Empty State for Scroll Feed -->
         <div id="scrollEmptyState" class="hidden h-full flex flex-col items-center justify-center text-center px-6">
-          <div class="w-14 h-14 rounded-2xl bg-obsidian-900 text-solara-400 flex items-center justify-center mb-3 text-xl">
-            <i class="fa-solid fa-fire-flame-curved"></i>
+          <div class="w-12 h-12 rounded-full bg-night-900 text-starlight-400 flex items-center justify-center mb-3 text-lg">
+            <i class="fa-solid fa-bolt"></i>
           </div>
-          <h3 class="text-lg font-bold text-white">No videos to scroll yet</h3>
-          <p class="text-xs sm:text-sm text-zinc-400 mt-1 max-w-sm">Upload a video to Solara Share to start the vertical feed!</p>
-          <button type="button" onclick="openUploadModal()" class="mt-4 px-5 py-2.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs sm:text-sm">
-            Upload Video
+          <h3 class="text-base font-bold text-white">No Shorts available yet</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-sm">Upload a video to start the vertical feed.</p>
+          <button type="button" onclick="openUploadModal()" class="mt-4 px-5 py-2 rounded-full night-btn text-white font-semibold text-xs sm:text-sm">
+            Upload video
           </button>
         </div>
       </section>
@@ -585,31 +638,30 @@
   <!-- DRAWER / MODAL: SCROLL FEED COMMENTS DRAWER                           -->
   <!-- ===================================================================== -->
   <div id="scrollCommentsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-obsidian-900 border-t sm:border border-obsidian-700 rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[82vh] flex flex-col shadow-2xl">
-      <div class="px-5 py-4 border-b border-obsidian-800 flex items-center justify-between shrink-0">
-        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-          <i class="fa-solid fa-comment-dots text-solara-400"></i>
+    <div class="bg-night-900 border-t sm:border border-night-700 rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[82vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-night-800 flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
           <span>Comments</span>
-          <span id="scrollDrawerCommentCount" class="text-xs font-semibold text-zinc-400">(0)</span>
+          <span id="scrollDrawerCommentCount" class="text-xs font-normal text-slate-400">(0)</span>
         </h3>
-        <button type="button" onclick="closeScrollCommentsDrawer()" class="text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
-          <i class="fa-solid fa-xmark text-lg"></i>
+        <button type="button" onclick="closeScrollCommentsDrawer()" class="text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <div id="scrollDrawerCommentsList" class="flex-1 overflow-y-auto p-4 space-y-3 min-h-[180px]"></div>
 
-      <form onsubmit="submitScrollDrawerComment(event)" class="p-4 border-t border-obsidian-800 bg-obsidian-950/90 space-y-2 shrink-0">
-        <div id="scrollDrawerFilterError" class="hidden text-xs text-red-400 font-medium"></div>
+      <form onsubmit="submitScrollDrawerComment(event)" class="p-3.5 border-t border-night-800 bg-night-950 space-y-2 shrink-0">
+        <div id="scrollDrawerFilterError" class="hidden text-xs text-rose-400 font-medium"></div>
         <div class="flex items-center gap-2">
           <input
             id="scrollDrawerCommentInput"
             type="text"
             required
             placeholder="Add a comment..."
-            class="flex-1 bg-obsidian-900 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-zinc-500 outline-none"
+            class="flex-1 bg-night-900 border border-night-700 focus:border-starlight-500 rounded-full px-4 py-2 text-xs sm:text-sm text-white placeholder-slate-400 outline-none"
           />
-          <button type="submit" class="px-4 py-2.5 rounded-xl solara-btn text-obsidian-950 font-extrabold text-xs shrink-0">
+          <button type="submit" class="px-4 py-2 rounded-full night-btn text-white font-semibold text-xs shrink-0">
             Post
           </button>
         </div>
@@ -621,47 +673,47 @@
   <!-- MODAL 1: AUTHENTICATION (SIGN IN / SIGN UP)                           -->
   <!-- ===================================================================== -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
-      <button type="button" onclick="closeModal('authModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
-        <i class="fa-solid fa-xmark text-lg"></i>
+    <div class="bg-night-900 border border-night-700 rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl relative">
+      <button type="button" onclick="closeModal('authModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
+        <i class="fa-solid fa-xmark"></i>
       </button>
 
       <div class="flex items-center gap-2.5 mb-5">
-        <div class="w-9 h-9 rounded-xl solara-btn flex items-center justify-center text-obsidian-950 font-extrabold">
-          <i class="fa-solid fa-play text-xs ml-0.5"></i>
+        <div class="logo-badge w-9 h-9 rounded-xl flex items-center justify-center text-white">
+          <i class="fa-solid fa-moon text-xs"></i>
         </div>
         <div>
-          <h2 id="authModalTitle" class="text-xl font-extrabold text-white">Welcome back</h2>
-          <p id="authModalSubtitle" class="text-xs text-zinc-400">Sign in to your Solara Share account</p>
+          <h2 id="authModalTitle" class="text-lg font-bold text-white">Sign in</h2>
+          <p id="authModalSubtitle" class="text-xs text-slate-400">Continue to Solara Share</p>
         </div>
       </div>
 
       <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
         <div id="signupUsernameField" class="hidden">
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Creator Username</label>
-          <input id="authUsername" type="text" placeholder="e.g., AlexCreates" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Channel name</label>
+          <input id="authUsername" type="text" placeholder="e.g., NightSkyStudio" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2.5 text-sm text-white outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Email Address</label>
-          <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Email</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2.5 text-sm text-white outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Password</label>
-          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+          <input id="authPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2.5 text-sm text-white outline-none" />
         </div>
 
-        <div id="authErrorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs"></div>
+        <div id="authErrorBox" class="hidden p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
 
-        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl solara-btn text-obsidian-950 font-extrabold text-sm shadow transition">
-          Sign In
+        <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-full night-btn text-white font-semibold text-sm shadow transition">
+          Sign in
         </button>
       </form>
 
-      <div class="mt-5 pt-4 border-t border-obsidian-800 text-center text-xs text-zinc-400">
-        <span id="authSwitchText">New to Solara Share?</span>
-        <button type="button" onclick="switchAuthMode()" id="authSwitchBtn" class="text-solara-400 hover:underline font-bold ml-1">Create an account</button>
+      <div class="mt-5 pt-4 border-t border-night-800 text-center text-xs text-slate-400">
+        <span id="authSwitchText">Don't have an account?</span>
+        <button type="button" onclick="switchAuthMode()" id="authSwitchBtn" class="text-starlight-400 hover:underline font-semibold ml-1">Create account</button>
       </div>
     </div>
   </div>
@@ -670,57 +722,55 @@
   <!-- MODAL 2: UPLOAD VIDEO                                                 -->
   <!-- ===================================================================== -->
   <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative my-8">
-      <button type="button" onclick="closeModal('uploadModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
-        <i class="fa-solid fa-xmark text-lg"></i>
+    <div class="bg-night-900 border border-night-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl relative my-8">
+      <button type="button" onclick="closeModal('uploadModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
+        <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
-        <i class="fa-solid fa-cloud-arrow-up text-solara-400"></i> Upload Video
-      </h2>
-      <p class="text-xs text-zinc-400 mt-1 mb-5">Publish a video to your Solara Share channel.</p>
+      <h2 class="text-lg font-bold text-white">Upload video</h2>
+      <p class="text-xs text-slate-400 mt-0.5 mb-5">Publish a new video to your channel.</p>
 
       <form id="uploadForm" onsubmit="handleVideoUpload(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Video File (.mp4, .webm, .mov) *</label>
-          <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" required onchange="handleVideoFileSelected(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-obsidian-800 file:text-solara-400 bg-obsidian-950 border border-obsidian-700 rounded-xl p-1.5 cursor-pointer" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Video file (.mp4, .webm, .mov) *</label>
+          <input id="videoFileInput" type="file" accept="video/mp4,video/webm,video/quicktime" required onchange="handleVideoFileSelected(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-night-800 file:text-starlight-400 bg-night-950 border border-night-700 rounded-lg p-1.5 cursor-pointer" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Video Title *</label>
-          <input id="videoTitleInput" type="text" required maxlength="100" placeholder="Give your video a catchy title" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Title *</label>
+          <input id="videoTitleInput" type="text" required maxlength="100" placeholder="Add a title that describes your video" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2 text-sm text-white outline-none" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Description</label>
-          <textarea id="videoDescInput" rows="3" maxlength="2000" placeholder="Tell viewers what this video is about..." class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Description</label>
+          <textarea id="videoDescInput" rows="3" maxlength="2000" placeholder="Tell viewers about your video" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2 text-sm text-white outline-none resize-none"></textarea>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Custom Thumbnail (Optional — auto-captured if omitted)</label>
-          <input id="thumbnailFileInput" type="file" accept="image/*" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-obsidian-800 file:text-solara-400 bg-obsidian-950 border border-obsidian-700 rounded-xl p-1.5 cursor-pointer" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Thumbnail (optional)</label>
+          <input id="thumbnailFileInput" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-night-800 file:text-starlight-400 bg-night-950 border border-night-700 rounded-lg p-1.5 cursor-pointer" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Initial Banned Comment Words (Optional, comma-separated)</label>
-          <input id="initialBannedWordsInput" type="text" placeholder="e.g., spam, spoiler" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <label class="block text-xs font-medium text-slate-300 mb-1">Blocked comment words (optional, comma-separated)</label>
+          <input id="initialBannedWordsInput" type="text" placeholder="e.g., spam, spoiler" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2 text-sm text-white outline-none" />
         </div>
 
         <div id="uploadProgressBox" class="hidden space-y-1.5">
-          <div class="flex justify-between text-xs text-zinc-300">
-            <span id="uploadStatusText">Uploading to Supabase Storage...</span>
-            <span id="uploadPercentText" class="text-solara-400 font-bold">15%</span>
+          <div class="flex justify-between text-xs text-slate-300">
+            <span id="uploadStatusText">Uploading...</span>
+            <span id="uploadPercentText" class="text-starlight-400 font-semibold">15%</span>
           </div>
-          <div class="w-full h-2 rounded-full bg-obsidian-950 overflow-hidden">
-            <div id="uploadProgressBar" class="h-full solara-btn transition-all duration-300" style="width: 15%"></div>
+          <div class="w-full h-1.5 rounded-full bg-night-950 overflow-hidden">
+            <div id="uploadProgressBar" class="h-full night-btn transition-all duration-300" style="width: 15%"></div>
           </div>
         </div>
 
-        <div id="uploadErrorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs"></div>
+        <div id="uploadErrorBox" class="hidden p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
 
-        <div class="flex justify-end gap-3 pt-2">
-          <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-300">Cancel</button>
-          <button id="publishVideoBtn" type="submit" class="px-6 py-2.5 rounded-xl solara-btn text-obsidian-950 font-extrabold text-xs sm:text-sm">Publish Video</button>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('uploadModal')" class="px-4 py-2 rounded-full bg-night-850 hover:bg-night-800 text-xs font-semibold text-slate-300">Cancel</button>
+          <button id="publishVideoBtn" type="submit" class="px-5 py-2 rounded-full night-btn text-white font-semibold text-xs sm:text-sm">Publish</button>
         </div>
       </form>
     </div>
@@ -730,96 +780,92 @@
   <!-- MODAL 3: DELETE VIDEO CONFIRMATION                                    -->
   <!-- ===================================================================== -->
   <div id="deleteVideoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-      <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-        <i class="fa-solid fa-trash text-red-400"></i> Delete Video?
-      </h3>
-      <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-        This will permanently remove this video, its likes, and its comments from Solara Share. This action cannot be undone.
+    <div class="bg-night-900 border border-night-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">Permanently delete this video?</h3>
+      <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        This will remove the video, its likes, and all comments. This action cannot be undone.
       </p>
       <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeModal('deleteVideoModal')" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-semibold text-zinc-300">Cancel</button>
-        <button id="confirmDeleteBtn" type="button" onclick="confirmDeleteVideo()" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs">Yes, Delete Video</button>
+        <button type="button" onclick="closeModal('deleteVideoModal')" class="px-4 py-2 rounded-full bg-night-850 text-xs font-semibold text-slate-300">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" onclick="confirmDeleteVideo()" class="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs">Delete</button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: EDIT CHANNEL PROFILE (PFP, BANNER, BIO, 10 LINKS, VERIFIED) -->
+  <!-- MODAL 4: EDIT CHANNEL PROFILE                                         -->
   <!-- ===================================================================== -->
   <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl relative my-8">
-      <button type="button" onclick="closeModal('editProfileModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
-        <i class="fa-solid fa-xmark text-lg"></i>
+    <div class="bg-night-900 border border-night-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl relative my-8">
+      <button type="button" onclick="closeModal('editProfileModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
+        <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
-        <i class="fa-solid fa-user-pen text-solara-400"></i> Customize Channel Profile
-      </h2>
-      <p class="text-xs text-zinc-400 mt-1 mb-5">Update your profile picture, channel banner, bio, and up to 10 custom links.</p>
+      <h2 class="text-lg font-bold text-white">Channel customization</h2>
+      <p class="text-xs text-slate-400 mt-0.5 mb-5">Update your profile picture, banner image, bio, and channel links.</p>
 
       <form id="editProfileForm" onsubmit="saveProfileChanges(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Channel Banner Image</label>
-          <div class="relative h-28 rounded-2xl bg-obsidian-950 border border-obsidian-700 overflow-hidden flex items-center justify-center mb-2">
+          <label class="block text-xs font-medium text-slate-300 mb-1">Banner image</label>
+          <div class="relative h-28 rounded-xl bg-night-950 border border-night-700 overflow-hidden flex items-center justify-center mb-2">
             <img id="editBannerPreview" class="hidden w-full h-full object-cover" alt="Banner Preview" />
-            <span id="editBannerPlaceholder" class="text-xs text-zinc-500">No custom banner set</span>
+            <span id="editBannerPlaceholder" class="text-xs text-slate-500">No banner image</span>
           </div>
-          <input type="file" id="editBannerInput" accept="image/*" onchange="previewProfileImage(event, 'editBannerPreview', 'editBannerPlaceholder')" class="w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-obsidian-800 file:text-solara-400 bg-obsidian-950 border border-obsidian-700 rounded-xl p-1.5 cursor-pointer" />
+          <input type="file" id="editBannerInput" accept="image/*" onchange="previewProfileImage(event, 'editBannerPreview', 'editBannerPlaceholder')" class="w-full text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-night-800 file:text-starlight-400 bg-night-950 border border-night-700 rounded-lg p-1.5 cursor-pointer" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
           <div class="flex items-center gap-3">
-            <div class="w-16 h-16 rounded-full bg-obsidian-950 border border-obsidian-700 overflow-hidden flex items-center justify-center shrink-0">
+            <div class="w-16 h-16 rounded-full bg-night-950 border border-night-700 overflow-hidden flex items-center justify-center shrink-0">
               <img id="editAvatarPreview" class="hidden w-full h-full object-cover" alt="PFP Preview" />
-              <span id="editAvatarPlaceholder" class="text-lg font-bold text-solara-400">U</span>
+              <span id="editAvatarPlaceholder" class="text-lg font-bold text-starlight-400">U</span>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-zinc-300 mb-1">Profile Picture</label>
-              <label for="editAvatarInput" class="inline-block px-3 py-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-200 cursor-pointer transition">
-                Choose Image
+              <label class="block text-xs font-medium text-slate-300 mb-1">Picture</label>
+              <label for="editAvatarInput" class="inline-block px-3 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-xs font-semibold text-slate-200 cursor-pointer transition">
+                Change
               </label>
               <input type="file" id="editAvatarInput" accept="image/*" class="hidden" onchange="previewProfileImage(event, 'editAvatarPreview', 'editAvatarPlaceholder')" />
             </div>
           </div>
 
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Channel Display Name *</label>
-            <input type="text" id="editUsernameInput" required maxlength="40" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            <label class="block text-xs font-medium text-slate-300 mb-1">Name *</label>
+            <input type="text" id="editUsernameInput" required maxlength="40" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2 text-sm text-white outline-none" />
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Channel Bio</label>
-          <textarea id="editBioInput" rows="3" maxlength="500" placeholder="Share your upload schedule, story, or what your channel is about..." class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Description</label>
+          <textarea id="editBioInput" rows="3" maxlength="500" placeholder="Tell viewers about your channel" class="w-full bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3.5 py-2 text-sm text-white outline-none resize-none"></textarea>
         </div>
 
-        <div id="editVerifiedStatusBox" class="p-3 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between gap-2">
+        <div id="editVerifiedStatusBox" class="p-3 rounded-lg bg-night-950 border border-night-800 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
-            <i id="editVerifiedIcon" class="fa-solid fa-circle-check text-zinc-500"></i>
+            <i id="editVerifiedIcon" class="fa-solid fa-circle-check text-slate-500"></i>
             <div>
-              <p class="text-xs font-bold text-zinc-200">Verification Badge</p>
-              <p class="text-[11px] text-zinc-400">Granted via <code class="text-zinc-300">is_verified = true</code> in Supabase <code class="text-zinc-300">profiles</code>.</p>
+              <p class="text-xs font-semibold text-slate-200">Verification badge</p>
+              <p class="text-[11px] text-slate-400">Controlled by <code class="text-slate-300">is_verified</code> in Supabase <code class="text-slate-300">profiles</code>.</p>
             </div>
           </div>
-          <span id="editVerifiedPill" class="px-2.5 py-1 rounded-full bg-obsidian-800 text-[11px] font-bold text-zinc-400 shrink-0">Not Verified</span>
+          <span id="editVerifiedPill" class="px-2.5 py-0.5 rounded-full bg-night-850 text-[11px] font-semibold text-slate-400 shrink-0">Not Verified</span>
         </div>
 
-        <div class="space-y-2.5 pt-1">
+        <div class="space-y-2 pt-1">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold text-zinc-300">Custom Profile Links (<span id="linksCountLabel">0</span>/10)</label>
-            <button type="button" id="addCustomLinkBtn" onclick="addCustomLinkRow()" class="px-3 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-solara-400 text-xs font-bold flex items-center gap-1 transition">
-              <i class="fa-solid fa-plus"></i> Add Link
+            <label class="text-xs font-medium text-slate-300">Links (<span id="linksCountLabel">0</span>/10)</label>
+            <button type="button" id="addCustomLinkBtn" onclick="addCustomLinkRow()" class="px-3 py-1 rounded-lg bg-night-850 hover:bg-night-800 text-starlight-400 text-xs font-semibold flex items-center gap-1 transition">
+              <i class="fa-solid fa-plus"></i> Add link
             </button>
           </div>
-          <div id="customLinksEditorList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          <div id="customLinksEditorList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
         </div>
 
-        <div id="editProfileErrorBox" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-300 text-xs"></div>
+        <div id="editProfileErrorBox" class="hidden p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs"></div>
 
-        <div class="flex justify-end gap-3 pt-2">
-          <button type="button" onclick="closeModal('editProfileModal')" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-300">Cancel</button>
-          <button type="submit" id="saveProfileBtn" class="px-6 py-2.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs sm:text-sm">Save Profile</button>
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('editProfileModal')" class="px-4 py-2 rounded-full bg-night-850 hover:bg-night-800 text-xs font-semibold text-slate-300">Cancel</button>
+          <button type="submit" id="saveProfileBtn" class="px-5 py-2 rounded-full night-btn text-white font-semibold text-xs sm:text-sm">Publish</button>
         </div>
       </form>
     </div>
@@ -829,46 +875,43 @@
   <!-- MODAL 5: DATABASE & STORAGE SQL SETUP GUIDE + MOBILE LOG              -->
   <!-- ===================================================================== -->
   <div id="sqlSetupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-3xl w-full p-6 sm:p-7 shadow-2xl relative my-8">
-      <button type="button" onclick="closeModal('sqlSetupModal')" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-1.5 rounded-lg hover:bg-obsidian-800">
-        <i class="fa-solid fa-xmark text-lg"></i>
+    <div class="bg-night-900 border border-night-700 rounded-2xl max-w-3xl w-full p-6 shadow-2xl relative my-8">
+      <button type="button" onclick="closeModal('sqlSetupModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1.5 rounded-full hover:bg-night-850">
+        <i class="fa-solid fa-xmark"></i>
       </button>
 
-      <h2 class="text-xl font-extrabold text-white flex items-center gap-2">
-        <i class="fa-solid fa-database text-solara-400"></i> Supabase SQL Schema &amp; Buckets
+      <h2 class="text-lg font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-database text-starlight-400"></i> Supabase SQL Schema &amp; Subscriptions
       </h2>
-      <p class="text-xs sm:text-sm text-zinc-400 mt-1 mb-4">
-        Paste this into your Supabase <strong class="text-white">SQL Editor</strong> and click <strong class="text-white">Run</strong> to initialize tables, RLS policies, and storage buckets (<code class="text-solara-400">videos</code>, <code class="text-solara-400">thumbnails</code>, <code class="text-solara-400">avatars</code>).
+      <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-4">
+        Paste this into your Supabase <strong class="text-white">SQL Editor</strong> and click <strong class="text-white">Run</strong> to set up profiles, videos, likes, comments, subscriptions, and storage buckets.
       </p>
 
       <!-- Mobile-Friendly Supabase Activity & Error Log -->
-      <div class="mb-5 p-4 rounded-2xl bg-obsidian-950 border border-obsidian-800 space-y-2.5">
+      <div class="mb-5 p-3.5 rounded-xl bg-night-950 border border-night-800 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <i class="fa-solid fa-mobile-screen-button text-solara-400 text-sm"></i>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-200">Mobile Supabase Activity &amp; Error Log</h3>
+            <i class="fa-solid fa-mobile-screen-button text-starlight-400 text-xs"></i>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-200">Supabase Activity Log</h3>
           </div>
-          <button type="button" onclick="clearErrorLog()" class="text-[11px] font-semibold text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-obsidian-900 border border-obsidian-800">
-            Clear Log
+          <button type="button" onclick="clearErrorLog()" class="text-[11px] font-medium text-slate-400 hover:text-white px-2.5 py-1 rounded bg-night-900 border border-night-800">
+            Clear
           </button>
         </div>
-        <p class="text-[11px] text-zinc-400">
-          Displays real-time database and auth responses on mobile without needing browser DevTools.
-        </p>
-        <div id="mobileErrorLogList" class="space-y-1.5 max-h-36 overflow-y-auto text-xs font-mono">
-          <p class="text-zinc-500">No activity recorded yet.</p>
+        <div id="mobileErrorLogList" class="space-y-1.5 max-h-32 overflow-y-auto text-xs font-mono">
+          <p class="text-slate-500">No activity recorded yet.</p>
         </div>
       </div>
 
       <div class="relative">
-        <button type="button" onclick="copySetupSql()" class="sticky top-2 float-right z-10 px-3.5 py-1.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs shadow">
+        <button type="button" onclick="copySetupSql()" class="sticky top-2 float-right z-10 px-3.5 py-1.5 rounded-lg night-btn text-white font-semibold text-xs shadow">
           <i class="fa-regular fa-copy mr-1"></i> Copy SQL
         </button>
-        <pre id="setupSqlCode" class="bg-obsidian-950 border border-obsidian-800 rounded-2xl p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-80 leading-relaxed select-all">-- 1. Profiles Table
+        <pre id="setupSqlCode" class="bg-night-950 border border-night-800 rounded-xl p-4 text-xs font-mono text-sky-300 overflow-x-auto max-h-80 leading-relaxed select-all">-- 1. Profiles Table
 create table if not exists public.profiles (
   id uuid references auth.users on delete cascade primary key,
   username text unique not null,
-  avatar_color text default '#f59e0b',
+  avatar_color text default '#3b82f6',
   avatar_url text,
   banner_url text,
   bio text default '',
@@ -912,11 +955,21 @@ create table if not exists public.comments (
   created_at timestamptz default now()
 );
 
--- 5. Row Level Security Policies
+-- 5. Subscriptions / Follows Table
+create table if not exists public.subscriptions (
+  follower_id uuid references public.profiles(id) on delete cascade not null,
+  following_id uuid references public.profiles(id) on delete cascade not null,
+  created_at timestamptz default now(),
+  primary key (follower_id, following_id),
+  constraint no_self_subscribe check (follower_id <> following_id)
+);
+
+-- 6. Row Level Security Policies
 alter table public.profiles enable row level security;
 alter table public.videos enable row level security;
 alter table public.likes enable row level security;
 alter table public.comments enable row level security;
+alter table public.subscriptions enable row level security;
 
 create policy "Public read profiles" on public.profiles for select using (true);
 create policy "Users insert own profile" on public.profiles for insert with check (auth.uid() = id);
@@ -939,7 +992,10 @@ create policy "Authors or video owners delete comments" on public.comments for d
   )
 );
 
--- 6. Storage Buckets
+create policy "Public read subscriptions" on public.subscriptions for select using (true);
+create policy "Auth users manage own subscriptions" on public.subscriptions for all using (auth.uid() = follower_id);
+
+-- 7. Storage Buckets
 insert into storage.buckets (id, name, public) values ('videos', 'videos', true) on conflict (id) do nothing;
 insert into storage.buckets (id, name, public) values ('thumbnails', 'thumbnails', true) on conflict (id) do nothing;
 insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true) on conflict (id) do nothing;
@@ -964,57 +1020,57 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
   <!-- MODAL 6: COOKIE PREFERENCES                                           -->
   <!-- ===================================================================== -->
   <div id="cookieModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-obsidian-900 border border-obsidian-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <div class="bg-night-900 border border-night-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-          <i class="fa-solid fa-cookie-bite text-solara-400"></i> Cookie Preferences
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-cookie-bite text-starlight-400"></i> Cookie preferences
         </h3>
-        <button type="button" onclick="closeModal('cookieModal')" class="text-zinc-400 hover:text-white p-1">
+        <button type="button" onclick="closeModal('cookieModal')" class="text-slate-400 hover:text-white p-1">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <p class="text-xs text-zinc-400 leading-relaxed">
-        Solara Share uses essential storage/cookies to keep you signed in and remember your player and privacy preferences.
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Solara Share uses essential storage to keep you signed in and remember your player preferences.
       </p>
       <div class="space-y-2.5 text-xs">
-        <div class="p-3 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between">
+        <div class="p-3 rounded-xl bg-night-950 border border-night-800 flex items-center justify-between">
           <div>
-            <p class="font-bold text-white">Essential Cookies</p>
-            <p class="text-zinc-500">Authentication &amp; core functionality</p>
+            <p class="font-semibold text-white">Essential Cookies</p>
+            <p class="text-slate-500">Authentication &amp; core functionality</p>
           </div>
-          <span class="text-solara-400 font-bold">Always Active</span>
+          <span class="text-starlight-400 font-semibold">Active</span>
         </div>
-        <label class="p-3 rounded-xl bg-obsidian-950 border border-obsidian-800 flex items-center justify-between cursor-pointer">
+        <label class="p-3 rounded-xl bg-night-950 border border-night-800 flex items-center justify-between cursor-pointer">
           <div>
-            <p class="font-bold text-white">Preferences &amp; Experience</p>
-            <p class="text-zinc-500">Autoplay &amp; banner dismissal choices</p>
+            <p class="font-semibold text-white">Preferences</p>
+            <p class="text-slate-500">Autoplay &amp; banner choices</p>
           </div>
-          <input id="cookiePrefsCheckbox" type="checkbox" checked class="accent-amber-500 w-4 h-4" />
+          <input id="cookiePrefsCheckbox" type="checkbox" checked class="accent-blue-500 w-4 h-4" />
         </label>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="saveCookiePreferences('essential')" class="px-4 py-2 rounded-xl bg-obsidian-800 text-xs font-semibold text-zinc-300">Essential Only</button>
-        <button type="button" onclick="saveCookiePreferences('all')" class="px-5 py-2 rounded-xl solara-btn text-obsidian-950 font-bold text-xs">Save Preferences</button>
+        <button type="button" onclick="saveCookiePreferences('essential')" class="px-4 py-2 rounded-full bg-night-850 text-xs font-semibold text-slate-300">Essential only</button>
+        <button type="button" onclick="saveCookiePreferences('all')" class="px-5 py-2 rounded-full night-btn text-white font-semibold text-xs">Save</button>
       </div>
     </div>
   </div>
 
   <!-- BOTTOM COOKIE BANNER -->
-  <div id="cookieBanner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-obsidian-900/95 backdrop-blur-md border border-obsidian-700 rounded-2xl p-4 shadow-2xl space-y-3">
+  <div id="cookieBanner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 bg-night-900/95 backdrop-blur-md border border-night-700 rounded-xl p-4 shadow-2xl space-y-3">
     <div class="flex items-start gap-3">
-      <i class="fa-solid fa-cookie-bite text-solara-400 text-xl mt-0.5 shrink-0"></i>
-      <p class="text-xs text-zinc-300 leading-relaxed">
+      <i class="fa-solid fa-cookie-bite text-starlight-400 text-lg mt-0.5 shrink-0"></i>
+      <p class="text-xs text-slate-300 leading-relaxed">
         We use cookies to keep your session active and remember your Solara Share preferences.
       </p>
     </div>
     <div class="flex items-center justify-end gap-2">
-      <button type="button" onclick="openModal('cookieModal')" class="px-3 py-1.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-semibold text-zinc-300">Customize</button>
-      <button type="button" onclick="saveCookiePreferences('all')" class="px-4 py-1.5 rounded-xl solara-btn text-obsidian-950 font-bold text-xs">Accept All</button>
+      <button type="button" onclick="openModal('cookieModal')" class="px-3 py-1.5 rounded-full bg-night-850 hover:bg-night-800 text-xs font-semibold text-slate-300">Customize</button>
+      <button type="button" onclick="saveCookiePreferences('all')" class="px-4 py-1.5 rounded-full night-btn text-white font-semibold text-xs">Accept all</button>
     </div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-obsidian-850 border border-solara-500/40 text-xs sm:text-sm font-semibold text-white shadow-2xl"></div>
+  <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-night-850 border border-night-700 text-xs sm:text-sm font-medium text-white shadow-2xl"></div>
 
   <script>
     // =========================================================================
@@ -1033,7 +1089,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     // =========================================================================
-    // 2. APPLICATION STATE & MOBILE DIAGNOSTICS
+    // 2. APPLICATION STATE & DIAGNOSTICS
     // =========================================================================
     const state = {
       user: null,
@@ -1047,6 +1103,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       allVideos: [],
       currentVideo: null,
       userLikes: new Set(),
+      subscribedChannelIds: new Set(),
+      subscribedChannels: [],
       autoCapturedThumbnailBlob: null,
       playbackSpeeds: [0.5, 1, 1.25, 1.5, 2],
       speedIndex: 1,
@@ -1082,12 +1140,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const container = document.getElementById('mobileErrorLogList');
       if (!container) return;
       if (!state.errorLog.length) {
-        container.innerHTML = `<p class="text-zinc-500">No activity recorded yet.</p>`;
+        container.innerHTML = `<p class="text-slate-500">No activity recorded yet.</p>`;
         return;
       }
       container.innerHTML = state.errorLog.map(item => `
-        <div class="p-2 rounded-xl border ${item.isError ? 'bg-red-950/30 border-red-500/30 text-red-200' : 'bg-obsidian-900 border-obsidian-800 text-emerald-300'}">
-          <span class="text-zinc-500">[${escapeHtml(item.time)}]</span>
+        <div class="p-2 rounded-lg border ${item.isError ? 'bg-rose-950/30 border-rose-500/30 text-rose-200' : 'bg-night-900 border-night-800 text-sky-300'}">
+          <span class="text-slate-500">[${escapeHtml(item.time)}]</span>
           <strong class="text-white">${escapeHtml(item.label)}:</strong>
           <span>${escapeHtml(item.detail)}</span>
         </div>
@@ -1095,7 +1153,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     // =========================================================================
-    // 3. APP STARTUP & AUTH LISTENER (Always exits skeleton state reliably)
+    // 3. APP STARTUP & AUTH LISTENER
     // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       initCookieConsent();
@@ -1124,6 +1182,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           await fetchUserSocialGraph();
         }
         updateAuthUI();
+        renderSidebarSubscriptions();
 
         supabaseClient.auth.onAuthStateChange(async (_event, newSession) => {
           state.user = newSession?.user || null;
@@ -1133,12 +1192,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           } else {
             state.profile = null;
             state.userLikes.clear();
+            state.subscribedChannelIds.clear();
+            state.subscribedChannels = [];
           }
           updateAuthUI();
+          renderSidebarSubscriptions();
           if (state.currentRoute !== 'watch' && state.currentRoute !== 'channel') {
             await loadCurrentFeed();
           } else if (state.currentRoute === 'watch' && state.currentVideo) {
             await openWatchView(state.currentVideo.id, true);
+          } else if (state.currentRoute === 'channel' && state.viewingChannelProfile) {
+            await openChannelView(state.viewingChannelProfile.id);
           }
         });
 
@@ -1155,7 +1219,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     });
 
     // =========================================================================
-    // 4. PROFILE & SOCIAL GRAPH HELPERS
+    // 4. PROFILE & SUBSCRIPTIONS / SOCIAL GRAPH HELPERS
     // =========================================================================
     async function ensureUserProfile(user) {
       if (!user || !supabaseClient) return;
@@ -1179,7 +1243,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         const fallbackUsername =
           user.user_metadata?.username ||
           (user.email ? user.email.split('@')[0] : 'Creator') + '_' + Math.floor(100 + Math.random() * 900);
-        const colors = ['#f59e0b', '#38bdf8', '#a855f7', '#10b981', '#f43f5e'];
+        const colors = ['#3b82f6', '#6366f1', '#0ea5e9', '#8b5cf6', '#10b981'];
         const avatarColor = colors[Math.floor(Math.random() * colors.length)];
 
         const { data: created, error: insertErr } = await supabaseClient
@@ -1206,19 +1270,143 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     async function fetchUserSocialGraph() {
       if (!state.user || !supabaseClient) return;
       try {
-        const likesRes = await supabaseClient
-          .from('likes')
-          .select('video_id')
-          .eq('user_id', state.user.id);
+        const [likesRes, subsRes] = await Promise.all([
+          supabaseClient.from('likes').select('video_id').eq('user_id', state.user.id),
+          supabaseClient
+            .from('subscriptions')
+            .select(`
+              following_id,
+              profiles:following_id (id, username, avatar_color, avatar_url, is_verified)
+            `)
+            .eq('follower_id', state.user.id)
+            .order('created_at', { ascending: false })
+        ]);
 
         if (likesRes.error) {
           recordDiagnostic('Fetch Likes', likesRes.error.message, true);
         }
+        if (subsRes.error) {
+          recordDiagnostic('Fetch Subscriptions', subsRes.error.message, true);
+        }
 
         state.userLikes = new Set((likesRes.data || []).map(r => r.video_id));
+        const subRows = subsRes.data || [];
+        state.subscribedChannelIds = new Set(subRows.map(r => r.following_id));
+        state.subscribedChannels = subRows.map(r => r.profiles).filter(Boolean);
+        renderSidebarSubscriptions();
       } catch (err) {
         recordDiagnostic('Social Graph', err?.message || String(err), true);
       }
+    }
+
+    async function fetchSubscriberCount(channelId) {
+      if (!channelId || !supabaseClient) return 0;
+      const { count, error } = await supabaseClient
+        .from('subscriptions')
+        .select('*', { count: 'exact', head: true })
+        .eq('following_id', channelId);
+
+      if (error) {
+        recordDiagnostic('Subscriber Count', error.message, true);
+        return 0;
+      }
+      return count || 0;
+    }
+
+    async function toggleSubscription(channelId) {
+      if (!state.user) {
+        showToast('Sign in to subscribe to channels.');
+        openAuthModal('login');
+        return false;
+      }
+      if (!channelId || channelId === state.user.id) {
+        showToast("You can't subscribe to your own channel.");
+        return false;
+      }
+
+      const isCurrentlySubscribed = state.subscribedChannelIds.has(channelId);
+      if (isCurrentlySubscribed) {
+        state.subscribedChannelIds.delete(channelId);
+        state.subscribedChannels = state.subscribedChannels.filter(c => c.id !== channelId);
+        renderSidebarSubscriptions();
+        const { error } = await supabaseClient
+          .from('subscriptions')
+          .delete()
+          .match({ follower_id: state.user.id, following_id: channelId });
+        if (error) {
+          recordDiagnostic('Unsubscribe', error.message, true);
+          showToast('Could not unsubscribe.');
+          return false;
+        }
+        showToast('Subscription removed');
+        return false;
+      } else {
+        state.subscribedChannelIds.add(channelId);
+        const { error } = await supabaseClient
+          .from('subscriptions')
+          .insert({ follower_id: state.user.id, following_id: channelId });
+        if (error) {
+          state.subscribedChannelIds.delete(channelId);
+          recordDiagnostic('Subscribe', error.message, true);
+          showToast('Could not subscribe — run Setup SQL if table is missing.');
+          return false;
+        }
+        await fetchUserSocialGraph();
+        showToast('Subscribed!');
+        return true;
+      }
+    }
+
+    function updateSubscribeButtonStyle(btnEl, isSubscribed, isOwnChannel = false) {
+      if (!btnEl) return;
+      if (isOwnChannel) {
+        btnEl.classList.add('hidden');
+        return;
+      }
+      btnEl.classList.remove('hidden');
+      if (isSubscribed) {
+        btnEl.innerHTML = `<i class="fa-solid fa-bell mr-1.5 text-starlight-400"></i>Subscribed`;
+        btnEl.className = 'ml-2 px-4 py-2 rounded-full bg-night-850 hover:bg-night-800 border border-night-700 text-slate-200 font-semibold text-xs sm:text-sm transition shrink-0';
+      } else {
+        btnEl.textContent = 'Subscribe';
+        btnEl.className = 'ml-2 px-4 py-2 rounded-full bg-white hover:bg-slate-200 text-night-950 font-semibold text-xs sm:text-sm transition shrink-0';
+      }
+    }
+
+    function renderSidebarSubscriptions() {
+      const container = document.getElementById('sidebarSubscriptionsList');
+      const countBadge = document.getElementById('sidebarSubCount');
+      if (!container) return;
+
+      if (!state.user) {
+        if (countBadge) countBadge.textContent = '0';
+        container.innerHTML = `<p class="px-3 py-1.5 text-xs text-slate-500">Sign in to see channels you follow.</p>`;
+        return;
+      }
+
+      if (countBadge) countBadge.textContent = String(state.subscribedChannels.length);
+
+      if (!state.subscribedChannels.length) {
+        container.innerHTML = `<p class="px-3 py-1.5 text-xs text-slate-500">No subscriptions yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.subscribedChannels.map(ch => {
+        const name = ch.username || 'Creator';
+        const avatar = ch.avatar_url
+          ? `<img src="${escapeHtml(ch.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(name)}" />`
+          : escapeHtml(name.charAt(0).toUpperCase());
+
+        return `
+          <button type="button" onclick="openChannelView('${ch.id}')" class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs sm:text-sm text-slate-300 hover:bg-night-900 hover:text-white transition text-left">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] text-white shrink-0 overflow-hidden" style="background-color: ${ch.avatar_color || '#3b82f6'}">
+              ${avatar}
+            </span>
+            <span class="truncate flex-1">${escapeHtml(name)}</span>
+            ${renderVerifiedIcon(ch.is_verified)}
+          </button>
+        `;
+      }).join('');
     }
 
     function computeCreatorTotals(videosList) {
@@ -1232,21 +1420,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       return { totalViews, totalLikes };
     }
 
-    async function fetchCreatorTotalsFromDb(creatorId) {
-      if (!creatorId || !supabaseClient) return { totalViews: 0, totalLikes: 0 };
-      const { data, error } = await supabaseClient
-        .from('videos')
-        .select('views, likes (user_id)')
-        .eq('user_id', creatorId);
-
-      if (error) {
-        recordDiagnostic('Creator Stats Query', error.message, true);
-        const cached = state.allVideos.filter(v => v.user_id === creatorId);
-        return computeCreatorTotals(cached);
-      }
-      return computeCreatorTotals(data || []);
-    }
-
     function updateAuthUI() {
       const signInBtn = document.getElementById('signInBtn');
       const userMenu = document.getElementById('userMenu');
@@ -1257,7 +1430,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         userMenu.classList.remove('hidden');
 
         const username = state.profile?.username || state.user.email?.split('@')[0] || 'Creator';
-        const color = state.profile?.avatar_color || '#f59e0b';
+        const color = state.profile?.avatar_color || '#3b82f6';
         const initial = username.charAt(0).toUpperCase();
 
         const navAvatar = document.getElementById('navUserAvatar');
@@ -1269,7 +1442,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           navAvatar.style.backgroundColor = color;
         }
 
-        document.getElementById('navUsernameText').textContent = username;
         document.getElementById('dropdownUsername').innerHTML = `${escapeHtml(username)} ${renderVerifiedIcon(state.profile?.is_verified)}`;
         document.getElementById('dropdownEmail').textContent = state.user.email || '';
 
@@ -1279,17 +1451,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         } else {
           commentAvatar.textContent = initial;
           commentAvatar.style.backgroundColor = color;
-          commentAvatar.classList.remove('text-zinc-400');
-          commentAvatar.classList.add('text-obsidian-950');
+          commentAvatar.classList.remove('text-slate-400');
+          commentAvatar.classList.add('text-white');
         }
       } else {
         signInBtn.classList.remove('hidden');
         userMenu.classList.add('hidden');
 
         commentAvatar.textContent = '?';
-        commentAvatar.style.backgroundColor = '#1e1e28';
-        commentAvatar.classList.add('text-zinc-400');
-        commentAvatar.classList.remove('text-obsidian-950');
+        commentAvatar.style.backgroundColor = '#181f2e';
+        commentAvatar.classList.add('text-slate-400');
+        commentAvatar.classList.remove('text-white');
       }
     }
 
@@ -1297,7 +1469,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     // 5. NAVIGATION, SORTING & FEED LOADING
     // =========================================================================
     function navigateTo(route) {
-      if (['studio', 'liked'].includes(route) && !state.user) {
+      if (['studio', 'liked', 'subscriptions'].includes(route) && !state.user) {
         showToast('Please sign in to access this section.');
         openAuthModal('login');
         return;
@@ -1327,7 +1499,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         document.getElementById('feedView').classList.add('hidden');
         document.getElementById('scrollView').classList.remove('hidden');
       } else {
-        mainContainer.className = 'flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-[1600px] mx-auto w-full';
+        mainContainer.className = 'flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1680px] mx-auto w-full';
       }
 
       if (!['watch', 'channel', 'scroll'].includes(route)) {
@@ -1337,8 +1509,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       document.querySelectorAll('.nav-item').forEach(btn => {
         const isMatch = btn.dataset.nav === route;
         btn.className = isMatch
-          ? 'nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-obsidian-850 text-solara-400 transition'
-          : 'nav-item w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-400 hover:bg-obsidian-900 hover:text-zinc-100 transition';
+          ? 'nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium bg-night-850 text-white transition'
+          : 'nav-item w-full flex items-center gap-4 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-night-900 hover:text-white transition';
       });
 
       if (route === 'scroll') {
@@ -1353,8 +1525,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       document.querySelectorAll('.feed-sort-btn').forEach(btn => {
         const active = btn.dataset.sort === sortMode;
         btn.className = active
-          ? 'feed-sort-btn px-3 py-1 rounded-lg bg-obsidian-800 text-solara-400 transition'
-          : 'feed-sort-btn px-3 py-1 rounded-lg text-zinc-400 hover:text-white transition';
+          ? 'feed-sort-btn px-3.5 py-1.5 rounded-lg bg-white text-night-950 text-xs font-semibold transition whitespace-nowrap'
+          : 'feed-sort-btn px-3.5 py-1.5 rounded-lg bg-night-850 hover:bg-night-800 text-slate-200 text-xs font-semibold transition whitespace-nowrap';
       });
       loadCurrentFeed();
     }
@@ -1410,18 +1582,25 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         state.allVideos = data || [];
 
         let filtered = [...state.allVideos];
+        subheading.classList.add('hidden');
 
-        if (state.currentRoute === 'studio') {
-          heading.textContent = 'My Channel / Studio';
-          subheading.textContent = 'Videos uploaded by your account';
+        if (state.currentRoute === 'subscriptions') {
+          heading.textContent = 'Subscriptions';
+          subheading.textContent = 'Latest uploads from channels you follow';
+          subheading.classList.remove('hidden');
+          filtered = filtered.filter(v => state.subscribedChannelIds.has(v.user_id));
+        } else if (state.currentRoute === 'studio') {
+          heading.textContent = 'Your videos';
+          subheading.textContent = 'Videos published on your channel';
+          subheading.classList.remove('hidden');
           filtered = filtered.filter(v => state.user && v.user_id === state.user.id);
         } else if (state.currentRoute === 'liked') {
-          heading.textContent = 'Liked Videos';
+          heading.textContent = 'Liked videos';
           subheading.textContent = 'Videos you have liked';
+          subheading.classList.remove('hidden');
           filtered = filtered.filter(v => state.userLikes.has(v.id));
         } else {
-          heading.textContent = 'Recommended Videos';
-          subheading.textContent = 'Fresh uploads from creators across Solara Share';
+          heading.textContent = 'Home';
         }
 
         if (state.searchQuery) {
@@ -1439,10 +1618,15 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
         if (filtered.length === 0) {
           emptyState.classList.remove('hidden');
-          document.getElementById('emptyStateTitle').textContent = state.searchQuery ? 'No matching videos' : 'No videos here yet';
-          document.getElementById('emptyStateDesc').textContent = state.searchQuery
-            ? `No videos matched "${state.searchQuery}".`
-            : 'Be the first to upload a video to Solara Share or try a different search filter.';
+          if (state.currentRoute === 'subscriptions') {
+            document.getElementById('emptyStateTitle').textContent = 'No subscription videos yet';
+            document.getElementById('emptyStateDesc').textContent = 'Subscribe to creators on any video or channel page to see their uploads here.';
+          } else {
+            document.getElementById('emptyStateTitle').textContent = state.searchQuery ? 'No results found' : 'No videos yet';
+            document.getElementById('emptyStateDesc').textContent = state.searchQuery
+              ? `No videos matched "${state.searchQuery}".`
+              : 'Upload a video to Solara Share to get started.';
+          }
           return;
         }
 
@@ -1461,49 +1645,42 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
     function renderVideoCard(video) {
       const creatorName = video.profiles?.username || 'Solara Creator';
-      const avatarColor = video.profiles?.avatar_color || '#f59e0b';
+      const avatarColor = video.profiles?.avatar_color || '#3b82f6';
       const avatarUrl = video.profiles?.avatar_url;
       const isVerified = video.profiles?.is_verified;
       const initial = creatorName.charAt(0).toUpperCase();
       const views = formatCount(video.views || 0);
       const timeAgo = formatTimeAgo(video.created_at);
-      const isOwner = state.user && state.user.id === video.user_id;
 
       const avatarInner = avatarUrl
         ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(creatorName)}" class="w-full h-full object-cover" />`
         : escapeHtml(initial);
 
       const thumbHtml = video.thumbnail_url
-        ? `<img src="${escapeHtml(video.thumbnail_url)}" alt="${escapeHtml(video.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.onerror=null;this.src='https://placehold.co/640x360/16161c/f59e0b?text=Solara+Video';" />`
-        : `<div class="w-full h-full bg-gradient-to-br from-obsidian-850 to-obsidian-900 flex flex-col items-center justify-center text-solara-400">
-             <i class="fa-solid fa-play-circle text-4xl opacity-80 group-hover:scale-110 transition"></i>
+        ? `<img src="${escapeHtml(video.thumbnail_url)}" alt="${escapeHtml(video.title)}" class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-200" onerror="this.onerror=null;this.src='https://placehold.co/640x360/121722/60a5fa?text=Solara+Video';" />`
+        : `<div class="w-full h-full bg-gradient-to-br from-night-900 to-night-850 flex items-center justify-center text-starlight-400">
+             <i class="fa-solid fa-play text-3xl opacity-80"></i>
            </div>`;
 
       return `
         <article class="group cursor-pointer flex flex-col" onclick="openWatchView('${video.id}')">
-          <div class="relative aspect-video rounded-2xl overflow-hidden bg-obsidian-900 border border-obsidian-800/90 group-hover:border-solara-500/50 transition shadow-md">
+          <div class="relative aspect-video rounded-xl overflow-hidden bg-night-900">
             ${thumbHtml}
-            <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition flex items-end justify-between p-3">
-              <span class="px-2.5 py-1 rounded-lg bg-black/80 text-white text-[11px] font-semibold flex items-center gap-1.5">
-                <i class="fa-solid fa-play text-solara-400"></i> Watch Now
-              </span>
-              ${isOwner ? `<span class="px-2 py-0.5 rounded bg-solara-500 text-obsidian-950 text-[10px] font-bold">Your Video</span>` : ''}
-            </div>
           </div>
 
-          <div class="flex gap-3 pt-3 px-0.5">
-            <div onclick="event.stopPropagation(); openChannelView('${video.user_id}')" title="View ${escapeHtml(creatorName)}'s Channel" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-obsidian-950 shrink-0 mt-0.5 overflow-hidden hover:ring-2 hover:ring-solara-400 transition" style="background-color: ${avatarColor}">
+          <div class="flex gap-3 pt-3">
+            <div onclick="event.stopPropagation(); openChannelView('${video.user_id}')" title="${escapeHtml(creatorName)}" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 mt-0.5 overflow-hidden" style="background-color: ${avatarColor}">
               ${avatarInner}
             </div>
             <div class="min-w-0 flex-1">
-              <h3 class="text-sm font-bold text-zinc-100 group-hover:text-solara-400 transition line-clamp-2 leading-snug">
+              <h3 class="text-sm font-semibold text-white group-hover:text-starlight-400 transition line-clamp-2 leading-snug">
                 ${escapeHtml(video.title)}
               </h3>
-              <p onclick="event.stopPropagation(); openChannelView('${video.user_id}')" class="text-xs text-zinc-400 hover:text-zinc-300 mt-1 truncate flex items-center gap-1">
+              <p onclick="event.stopPropagation(); openChannelView('${video.user_id}')" class="text-xs text-slate-400 hover:text-white mt-1 truncate flex items-center gap-1 transition">
                 <span>${escapeHtml(creatorName)}</span>
                 ${renderVerifiedIcon(isVerified)}
               </p>
-              <p class="text-xs text-zinc-500 mt-0.5">${views} views • ${timeAgo}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${views} views • ${timeAgo}</p>
             </div>
           </div>
         </article>
@@ -1522,7 +1699,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       document.getElementById('channelView').classList.add('hidden');
       document.getElementById('scrollView').classList.add('hidden');
       pauseAllScrollVideos();
-      document.getElementById('mainContentContainer').className = 'flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-[1600px] mx-auto w-full';
+      document.getElementById('mainContentContainer').className = 'flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1680px] mx-auto w-full';
       document.getElementById('watchView').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1556,7 +1733,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         document.getElementById('watchDescriptionText').textContent = video.description || 'No description provided.';
 
         const creatorName = video.profiles?.username || 'Solara Creator';
-        const avatarColor = video.profiles?.avatar_color || '#f59e0b';
+        const avatarColor = video.profiles?.avatar_color || '#3b82f6';
         const avatarEl = document.getElementById('watchCreatorAvatar');
         if (video.profiles?.avatar_url) {
           avatarEl.innerHTML = `<img src="${escapeHtml(video.profiles.avatar_url)}" class="w-full h-full object-cover" alt="${escapeHtml(creatorName)}" />`;
@@ -1567,15 +1744,18 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         }
         document.getElementById('watchCreatorName').innerHTML = `<span>${escapeHtml(creatorName)}</span> ${renderVerifiedIcon(video.profiles?.is_verified)}`;
 
-        const creatorTotals = await fetchCreatorTotalsFromDb(video.user_id);
+        const subCount = await fetchSubscriberCount(video.user_id);
         document.getElementById('watchCreatorStats').textContent =
-          `${formatCount(creatorTotals.totalViews)} ${creatorTotals.totalViews === 1 ? 'total view' : 'total views'} • ${formatCount(creatorTotals.totalLikes)} ${creatorTotals.totalLikes === 1 ? 'total like' : 'total likes'}`;
+          `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
+
+        const isOwnChannel = state.user && state.user.id === video.user_id;
+        const isSubscribed = state.subscribedChannelIds.has(video.user_id);
+        updateSubscribeButtonStyle(document.getElementById('watchSubscribeBtn'), isSubscribed, isOwnChannel);
 
         updateLikeUI(video);
 
-        const isOwner = state.user && state.user.id === video.user_id;
         const creatorPanel = document.getElementById('creatorControlsPanel');
-        if (isOwner) {
+        if (isOwnChannel) {
           creatorPanel.classList.remove('hidden');
           renderBannedWordsChips(video.banned_words || []);
         } else {
@@ -1591,6 +1771,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }
     }
 
+    async function toggleSubscribeCurrentCreator() {
+      if (!state.currentVideo) return;
+      const creatorId = state.currentVideo.user_id;
+      const nowSubscribed = await toggleSubscription(creatorId);
+      const isOwnChannel = state.user && state.user.id === creatorId;
+      updateSubscribeButtonStyle(document.getElementById('watchSubscribeBtn'), nowSubscribed, isOwnChannel);
+      const subCount = await fetchSubscriberCount(creatorId);
+      document.getElementById('watchCreatorStats').textContent =
+        `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
+    }
+
     async function recordVideoViewOnce() {
       if (state.hasRecordedViewForCurrentVideo || !state.currentVideo) return;
       state.hasRecordedViewForCurrentVideo = true;
@@ -1598,9 +1789,6 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       state.currentVideo.views = nextViews;
       document.getElementById('watchViewsText').textContent = `${formatCount(nextViews)} views`;
       await supabaseClient.from('videos').update({ views: nextViews }).eq('id', state.currentVideo.id);
-      const totals = await fetchCreatorTotalsFromDb(state.currentVideo.user_id);
-      document.getElementById('watchCreatorStats').textContent =
-        `${formatCount(totals.totalViews)} ${totals.totalViews === 1 ? 'total view' : 'total views'} • ${formatCount(totals.totalLikes)} ${totals.totalLikes === 1 ? 'total like' : 'total likes'}`;
     }
 
     function handleVideoEnded() {
@@ -1659,15 +1847,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const likesArr = Array.isArray(video.likes) ? video.likes : [];
       const isLiked = state.user ? likesArr.some(l => l.user_id === state.user.id) || state.userLikes.has(video.id) : false;
       const icon = document.getElementById('likeVideoIcon');
-      const btn = document.getElementById('likeVideoBtn');
       document.getElementById('likeVideoCount').textContent = formatCount(likesArr.length);
 
       if (isLiked) {
-        icon.className = 'fa-solid fa-thumbs-up text-solara-400';
-        btn.classList.add('border-solara-500/40');
+        icon.className = 'fa-solid fa-thumbs-up text-starlight-400';
       } else {
         icon.className = 'fa-regular fa-thumbs-up';
-        btn.classList.remove('border-solara-500/40');
       }
     }
 
@@ -1694,36 +1879,32 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         updateLikeUI(state.currentVideo);
         await supabaseClient.from('likes').insert({ user_id: state.user.id, video_id: vidId });
       }
-
-      const totals = await fetchCreatorTotalsFromDb(state.currentVideo.user_id);
-      document.getElementById('watchCreatorStats').textContent =
-        `${formatCount(totals.totalViews)} ${totals.totalViews === 1 ? 'total view' : 'total views'} • ${formatCount(totals.totalLikes)} ${totals.totalLikes === 1 ? 'total like' : 'total likes'}`;
     }
 
     async function loadRecommendedVideos(excludeVideoId) {
       const list = document.getElementById('recommendedVideosList');
-      const candidates = state.allVideos.filter(v => v.id !== excludeVideoId).slice(0, 10);
+      const candidates = state.allVideos.filter(v => v.id !== excludeVideoId).slice(0, 12);
 
       if (candidates.length === 0) {
-        list.innerHTML = `<p class="text-xs text-zinc-500 px-1">No other videos available yet.</p>`;
+        list.innerHTML = `<p class="text-xs text-slate-500 px-1">No other videos available yet.</p>`;
         return;
       }
 
       list.innerHTML = candidates.map(v => {
         const creator = v.profiles?.username || 'Solara Creator';
         const thumb = v.thumbnail_url
-          ? `<img src="${escapeHtml(v.thumbnail_url)}" class="w-full h-full object-cover" alt="${escapeHtml(v.title)}" onerror="this.onerror=null;this.src='https://placehold.co/320x180/16161c/f59e0b?text=Video';" />`
-          : `<div class="w-full h-full bg-obsidian-850 flex items-center justify-center text-solara-400"><i class="fa-solid fa-play"></i></div>`;
+          ? `<img src="${escapeHtml(v.thumbnail_url)}" class="w-full h-full object-cover" alt="${escapeHtml(v.title)}" onerror="this.onerror=null;this.src='https://placehold.co/320x180/121722/60a5fa?text=Video';" />`
+          : `<div class="w-full h-full bg-night-850 flex items-center justify-center text-starlight-400"><i class="fa-solid fa-play"></i></div>`;
 
         return `
-          <div onclick="openWatchView('${v.id}')" class="flex gap-2.5 p-2 rounded-2xl bg-obsidian-900/60 hover:bg-obsidian-900 border border-transparent hover:border-obsidian-800 cursor-pointer transition">
-            <div class="w-36 aspect-video rounded-xl overflow-hidden bg-obsidian-950 shrink-0">
+          <div onclick="openWatchView('${v.id}')" class="flex gap-2.5 rounded-xl hover:bg-night-900/80 p-1.5 cursor-pointer transition">
+            <div class="w-40 aspect-video rounded-lg overflow-hidden bg-night-900 shrink-0">
               ${thumb}
             </div>
-            <div class="min-w-0 flex-1 py-0.5">
-              <h4 class="text-xs font-bold text-zinc-100 line-clamp-2 leading-snug">${escapeHtml(v.title)}</h4>
-              <p class="text-[11px] text-zinc-400 mt-1 truncate flex items-center gap-1">${escapeHtml(creator)} ${renderVerifiedIcon(v.profiles?.is_verified)}</p>
-              <p class="text-[11px] text-zinc-500 mt-0.5">${formatCount(v.views || 0)} views</p>
+            <div class="min-w-0 flex-1">
+              <h4 class="text-xs sm:text-sm font-semibold text-white line-clamp-2 leading-snug">${escapeHtml(v.title)}</h4>
+              <p class="text-xs text-slate-400 mt-1 truncate flex items-center gap-1">${escapeHtml(creator)} ${renderVerifiedIcon(v.profiles?.is_verified)}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${formatCount(v.views || 0)} views • ${formatTimeAgo(v.created_at)}</p>
             </div>
           </div>
         `;
@@ -1747,42 +1928,42 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         .order('created_at', { ascending: false });
 
       if (error) {
-        listEl.innerHTML = `<p class="text-xs text-zinc-500">Could not load comments.</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-500">Could not load comments.</p>`;
         return;
       }
 
       const rows = comments || [];
-      countBadge.textContent = `(${rows.length})`;
+      countBadge.textContent = String(rows.length);
 
       if (rows.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-zinc-500 py-3">No comments yet. Start the conversation!</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-500 py-2">No comments yet.</p>`;
         return;
       }
 
       listEl.innerHTML = rows.map(c => {
         const authorName = c.profiles?.username || 'Viewer';
-        const color = c.profiles?.avatar_color || '#38bdf8';
+        const color = c.profiles?.avatar_color || '#3b82f6';
         const avatarContent = c.profiles?.avatar_url
           ? `<img src="${escapeHtml(c.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(authorName)}" />`
           : escapeHtml(authorName.charAt(0).toUpperCase());
         const canDelete = state.user && (state.user.id === c.user_id || state.user.id === state.currentVideo?.user_id);
 
         return `
-          <div class="flex items-start justify-between gap-3 bg-obsidian-900/60 border border-obsidian-800/80 rounded-2xl p-3.5">
+          <div class="flex items-start justify-between gap-3">
             <div class="flex items-start gap-3 min-w-0">
-              <div onclick="openChannelView('${c.user_id}')" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-obsidian-950 shrink-0 overflow-hidden cursor-pointer" style="background-color: ${color}">
+              <div onclick="openChannelView('${c.user_id}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden cursor-pointer" style="background-color: ${color}">
                 ${avatarContent}
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span onclick="openChannelView('${c.user_id}')" class="text-xs font-bold text-zinc-200 hover:text-solara-400 cursor-pointer flex items-center gap-1">${escapeHtml(authorName)} ${renderVerifiedIcon(c.profiles?.is_verified)}</span>
-                  <span class="text-[11px] text-zinc-500">${formatTimeAgo(c.created_at)}</span>
+                  <span onclick="openChannelView('${c.user_id}')" class="text-xs font-semibold text-white hover:text-starlight-400 cursor-pointer flex items-center gap-1">@${escapeHtml(authorName)} ${renderVerifiedIcon(c.profiles?.is_verified)}</span>
+                  <span class="text-[11px] text-slate-400">${formatTimeAgo(c.created_at)}</span>
                 </div>
-                <p class="text-sm text-zinc-300 mt-1 break-words">${escapeHtml(c.content)}</p>
+                <p class="text-sm text-slate-200 mt-1 break-words">${escapeHtml(c.content)}</p>
               </div>
             </div>
             ${canDelete ? `
-              <button type="button" onclick="deleteComment('${c.id}')" title="Delete Comment" class="text-zinc-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-obsidian-800 transition shrink-0">
+              <button type="button" onclick="deleteComment('${c.id}')" title="Delete Comment" class="text-slate-500 hover:text-rose-400 p-1.5 rounded-full hover:bg-night-850 transition shrink-0">
                 <i class="fa-solid fa-trash text-xs"></i>
               </button>
             ` : ''}
@@ -1794,7 +1975,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     async function submitComment(e) {
       e.preventDefault();
       if (!state.user) {
-        showToast('Please sign in to post a comment.');
+        showToast('Please sign in to comment.');
         openAuthModal('login');
         return;
       }
@@ -1836,20 +2017,20 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const { error } = await supabaseClient.from('comments').delete().eq('id', commentId);
       if (!error && state.currentVideo) {
         await loadComments(state.currentVideo.id);
-        showToast('Comment removed.');
+        showToast('Comment removed');
       }
     }
 
     function renderBannedWordsChips(words) {
       const container = document.getElementById('bannedWordsChips');
       if (!words || words.length === 0) {
-        container.innerHTML = `<span class="text-xs text-zinc-500">No banned words set for this video.</span>`;
+        container.innerHTML = `<span class="text-xs text-slate-500">No blocked words set.</span>`;
         return;
       }
       container.innerHTML = words.map(w => `
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-obsidian-950 border border-obsidian-700 text-xs text-zinc-200">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-night-950 border border-night-700 text-xs text-slate-200">
           ${escapeHtml(w)}
-          <button type="button" onclick="removeBannedWord('${escapeHtml(w)}')" class="text-zinc-500 hover:text-red-400">
+          <button type="button" onclick="removeBannedWord('${escapeHtml(w)}')" class="text-slate-400 hover:text-rose-400">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </span>
@@ -1873,7 +2054,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           state.currentVideo.banned_words = current;
           renderBannedWordsChips(current);
           input.value = '';
-          showToast('Banned word added.');
+          showToast('Blocked word added');
         }
       }
     }
@@ -1888,7 +2069,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       if (!error) {
         state.currentVideo.banned_words = updated;
         renderBannedWordsChips(updated);
-        showToast('Banned word removed.');
+        showToast('Blocked word removed');
       }
     }
 
@@ -1967,7 +2148,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       };
 
       try {
-        setProg(20, 'Uploading video file...');
+        setProg(20, 'Uploading video...');
         const ext = videoFile.name.split('.').pop() || 'mp4';
         const videoPath = `${state.user.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
@@ -1978,7 +2159,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
         const videoUrl = supabaseClient.storage.from('videos').getPublicUrl(videoPath).data.publicUrl;
 
-        setProg(60, 'Uploading thumbnail...');
+        setProg(60, 'Processing thumbnail...');
         let thumbnailUrl = null;
         const thumbToUpload = customThumbFile || state.autoCapturedThumbnailBlob;
         if (thumbToUpload) {
@@ -1992,7 +2173,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           }
         }
 
-        setProg(85, 'Saving video details...');
+        setProg(85, 'Publishing...');
         const bannedWords = bannedRaw
           ? bannedRaw.split(',').map(s => s.trim()).filter(Boolean)
           : [];
@@ -2007,9 +2188,9 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         });
         if (insertErr) throw insertErr;
 
-        setProg(100, 'Published!');
+        setProg(100, 'Done!');
         closeModal('uploadModal');
-        showToast('Video uploaded to Solara Share!');
+        showToast('Video published!');
         navigateTo('home');
       } catch (err) {
         recordDiagnostic('Video Upload', err?.message || String(err), true);
@@ -2034,19 +2215,19 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         const { error } = await supabaseClient.from('videos').delete().eq('id', state.currentVideo.id);
         if (error) throw error;
         closeModal('deleteVideoModal');
-        showToast('Video deleted.');
+        showToast('Video deleted');
         navigateTo('home');
       } catch (err) {
         recordDiagnostic('Delete Video', err?.message || String(err), true);
         showToast(`Could not delete video: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Yes, Delete Video';
+        btn.textContent = 'Delete';
       }
     }
 
     // =========================================================================
-    // 9. CHANNEL PROFILE VIEW & PROFILE CUSTOMIZATION (PFP, BANNER, 10 LINKS)
+    // 9. CHANNEL PROFILE VIEW & SUBSCRIPTIONS
     // =========================================================================
     async function openChannelView(creatorId) {
       if (!creatorId) return;
@@ -2057,7 +2238,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       if (player) player.pause();
       pauseAllScrollVideos();
 
-      document.getElementById('mainContentContainer').className = 'flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-[1600px] mx-auto w-full';
+      document.getElementById('mainContentContainer').className = 'flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1680px] mx-auto w-full';
       document.getElementById('feedView').classList.add('hidden');
       document.getElementById('watchView').classList.add('hidden');
       document.getElementById('scrollView').classList.add('hidden');
@@ -2065,13 +2246,14 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       try {
-        const [profileRes, videosRes] = await Promise.all([
+        const [profileRes, videosRes, subCount] = await Promise.all([
           supabaseClient.from('profiles').select('*').eq('id', creatorId).maybeSingle(),
           supabaseClient
             .from('videos')
             .select('*, profiles:user_id (id, username, avatar_color, avatar_url, is_verified), likes (user_id)')
             .eq('user_id', creatorId)
-            .order('created_at', { ascending: false })
+            .order('created_at', { ascending: false }),
+          fetchSubscriberCount(creatorId)
         ]);
 
         if (profileRes.error) {
@@ -2090,7 +2272,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           username: isCurrentUser
             ? (state.user.user_metadata?.username || state.user.email?.split('@')[0] || 'Solara Creator')
             : 'Solara Creator',
-          avatar_color: '#f59e0b',
+          avatar_color: '#3b82f6',
           avatar_url: null,
           banner_url: null,
           bio: '',
@@ -2115,17 +2297,17 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           avatarContainer.style.backgroundColor = 'transparent';
         } else {
           avatarContainer.textContent = (profile.username || 'C').charAt(0).toUpperCase();
-          avatarContainer.style.backgroundColor = profile.avatar_color || '#f59e0b';
+          avatarContainer.style.backgroundColor = profile.avatar_color || '#3b82f6';
         }
 
         document.getElementById('channelUsernameTitle').textContent = profile.username || 'Solara Creator';
         document.getElementById('channelVerifiedBadge').classList.toggle('hidden', !profile.is_verified);
 
-        const { totalViews, totalLikes } = computeCreatorTotals(state.viewingChannelVideos);
+        const { totalViews } = computeCreatorTotals(state.viewingChannelVideos);
         const vidCount = state.viewingChannelVideos.length;
-        document.getElementById('channelTotalViewsText').textContent = `${formatCount(totalViews)} ${totalViews === 1 ? 'total view' : 'total views'}`;
-        document.getElementById('channelTotalLikesText').textContent = `${formatCount(totalLikes)} ${totalLikes === 1 ? 'total like' : 'total likes'}`;
+        document.getElementById('channelSubscribersCountText').textContent = `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
         document.getElementById('channelVideoCountText').textContent = `${vidCount} ${vidCount === 1 ? 'video' : 'videos'}`;
+        document.getElementById('channelTotalViewsText').textContent = `${formatCount(totalViews)} ${totalViews === 1 ? 'view' : 'views'}`;
 
         document.getElementById('channelBioText').textContent =
           profile.bio && profile.bio.trim() ? profile.bio : 'Welcome to my Solara Share channel!';
@@ -2142,9 +2324,9 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
             const safeUrl = sanitizeUrl(link.url);
             const label = link.title || safeUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
             return `
-              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-solara-500/50 text-xs font-semibold text-solara-400 transition">
+              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-medium text-starlight-400 hover:underline">
                 <i class="fa-solid fa-link text-[10px]"></i>
-                <span class="truncate max-w-[160px]">${escapeHtml(label)}</span>
+                <span class="truncate max-w-[180px]">${escapeHtml(label)}</span>
               </a>
             `;
           }).join('');
@@ -2152,6 +2334,11 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
         const isOwnChannel = state.user && state.user.id === creatorId;
         document.getElementById('channelEditBtn').classList.toggle('hidden', !isOwnChannel);
+        updateSubscribeButtonStyle(
+          document.getElementById('channelSubscribeBtn'),
+          state.subscribedChannelIds.has(creatorId),
+          isOwnChannel
+        );
 
         renderChannelVideosGrid();
       } catch (err) {
@@ -2160,13 +2347,24 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }
     }
 
+    async function toggleSubscribeChannel() {
+      if (!state.viewingChannelProfile) return;
+      const creatorId = state.viewingChannelProfile.id;
+      const nowSubscribed = await toggleSubscription(creatorId);
+      const isOwnChannel = state.user && state.user.id === creatorId;
+      updateSubscribeButtonStyle(document.getElementById('channelSubscribeBtn'), nowSubscribed, isOwnChannel);
+      const subCount = await fetchSubscriberCount(creatorId);
+      document.getElementById('channelSubscribersCountText').textContent =
+        `${formatCount(subCount)} ${subCount === 1 ? 'subscriber' : 'subscribers'}`;
+    }
+
     function setChannelSort(sortMode) {
       state.channelSort = sortMode;
       document.querySelectorAll('.ch-sort-btn').forEach(btn => {
         const active = btn.dataset.chSort === sortMode;
         btn.className = active
-          ? 'ch-sort-btn px-3.5 py-1.5 rounded-lg bg-obsidian-800 text-solara-400 transition'
-          : 'ch-sort-btn px-3.5 py-1.5 rounded-lg text-zinc-400 hover:text-white transition';
+          ? 'ch-sort-btn px-3 py-1 rounded-lg bg-white text-night-950 transition'
+          : 'ch-sort-btn px-3 py-1 rounded-lg bg-night-850 text-slate-300 hover:text-white transition';
       });
       renderChannelVideosGrid();
     }
@@ -2188,7 +2386,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     }
 
     // =========================================================================
-    // 9B. TIKTOK-STYLE VERTICAL SNAP-SCROLL FEED
+    // 9B. SHORTS VERTICAL SNAP-SCROLL FEED
     // =========================================================================
     async function openScrollFeed() {
       const container = document.getElementById('scrollFeedContainer');
@@ -2218,11 +2416,13 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
       container.innerHTML = videos.map((v, idx) => {
         const creatorName = v.profiles?.username || 'Solara Creator';
-        const avatarColor = v.profiles?.avatar_color || '#f59e0b';
+        const avatarColor = v.profiles?.avatar_color || '#3b82f6';
         const avatarUrl = v.profiles?.avatar_url;
         const isVerified = v.profiles?.is_verified;
         const likesArr = Array.isArray(v.likes) ? v.likes : [];
         const isLiked = state.user ? likesArr.some(l => l.user_id === state.user.id) || state.userLikes.has(v.id) : false;
+        const isSubbed = state.subscribedChannelIds.has(v.user_id);
+        const isOwn = state.user && state.user.id === v.user_id;
 
         const avatarInner = avatarUrl
           ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(creatorName)}" class="w-full h-full object-cover" />`
@@ -2242,65 +2442,62 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
               class="h-full w-full max-w-2xl object-contain bg-black cursor-pointer"
             ></video>
 
-            <!-- Center Pause Indicator -->
             <div data-pause-badge class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
               <div class="w-16 h-16 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-white flex items-center justify-center text-xl">
                 <i class="fa-solid fa-play ml-0.5"></i>
               </div>
             </div>
 
-            <!-- Bottom Gradient Overlay -->
             <div class="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/90 via-black/45 to-transparent"></div>
 
-            <!-- Bottom-Left Creator & Caption Info -->
             <div class="absolute bottom-5 left-4 right-20 sm:left-6 sm:max-w-lg z-10 space-y-2">
-              <div class="flex items-center gap-2.5">
-                <button type="button" onclick="openChannelView('${v.user_id}')" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm text-obsidian-950 shrink-0 overflow-hidden border-2 border-white/30 hover:border-solara-400 transition" style="background-color: ${avatarColor}">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <button type="button" onclick="openChannelView('${v.user_id}')" class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden border border-white/30" style="background-color: ${avatarColor}">
                   ${avatarInner}
                 </button>
-                <div class="min-w-0">
-                  <button type="button" onclick="openChannelView('${v.user_id}')" class="font-extrabold text-sm sm:text-base text-white hover:text-solara-400 flex items-center gap-1.5 truncate transition">
-                    <span>@${escapeHtml(creatorName)}</span>
-                    ${renderVerifiedIcon(isVerified)}
+                <button type="button" onclick="openChannelView('${v.user_id}')" class="font-semibold text-sm text-white hover:text-starlight-400 flex items-center gap-1 truncate transition">
+                  <span>@${escapeHtml(creatorName)}</span>
+                  ${renderVerifiedIcon(isVerified)}
+                </button>
+                ${!isOwn ? `
+                  <button type="button" data-scroll-sub-btn="${v.user_id}" onclick="toggleScrollCreatorSubscribe('${v.user_id}')" class="px-3 py-1 rounded-full ${isSubbed ? 'bg-white/20 text-white' : 'bg-white text-night-950'} text-xs font-semibold transition">
+                    ${isSubbed ? 'Subscribed' : 'Subscribe'}
                   </button>
-                  <p class="text-[11px] text-zinc-300">${formatCount(v.views || 0)} views • ${formatTimeAgo(v.created_at)}</p>
-                </div>
+                ` : ''}
               </div>
 
-              <h3 class="text-sm sm:text-base font-bold text-white leading-snug line-clamp-2">
+              <h3 class="text-sm sm:text-base font-semibold text-white leading-snug line-clamp-2">
                 ${escapeHtml(v.title)}
               </h3>
-              ${v.description ? `<p class="text-xs text-zinc-300/90 line-clamp-2">${escapeHtml(v.description)}</p>` : ''}
             </div>
 
-            <!-- Right-Side Vertical Action Rail (Like, Comments, Share, Full Watch) -->
             <div class="absolute bottom-6 right-3 sm:right-6 z-10 flex flex-col items-center gap-4">
               <button type="button" onclick="toggleScrollVideoLike('${v.id}')" class="flex flex-col items-center gap-1 group">
-                <span id="scrollLikeCircle-${v.id}" class="w-11 h-11 rounded-full ${isLiked ? 'bg-solara-500 text-obsidian-950' : 'bg-black/60 text-white group-hover:bg-black/80'} backdrop-blur-md border border-white/15 flex items-center justify-center text-base transition">
-                  <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                <span id="scrollLikeCircle-${v.id}" class="w-11 h-11 rounded-full ${isLiked ? 'bg-starlight-500 text-white' : 'bg-black/60 text-white group-hover:bg-black/80'} backdrop-blur-md border border-white/15 flex items-center justify-center text-base transition">
+                  <i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
                 </span>
-                <span id="scrollLikeCount-${v.id}" class="text-[11px] font-bold text-white drop-shadow">${formatCount(likesArr.length)}</span>
+                <span id="scrollLikeCount-${v.id}" class="text-[11px] font-semibold text-white drop-shadow">${formatCount(likesArr.length)}</span>
               </button>
 
               <button type="button" onclick="openScrollCommentsDrawer('${v.id}')" class="flex flex-col items-center gap-1 group">
                 <span class="w-11 h-11 rounded-full bg-black/60 group-hover:bg-black/80 backdrop-blur-md border border-white/15 text-white flex items-center justify-center text-base transition">
                   <i class="fa-solid fa-comment-dots"></i>
                 </span>
-                <span class="text-[11px] font-bold text-white drop-shadow">Comments</span>
+                <span class="text-[11px] font-semibold text-white drop-shadow">Comments</span>
               </button>
 
               <button type="button" onclick="shareVideoById('${v.id}')" class="flex flex-col items-center gap-1 group">
                 <span class="w-11 h-11 rounded-full bg-black/60 group-hover:bg-black/80 backdrop-blur-md border border-white/15 text-white flex items-center justify-center text-base transition">
                   <i class="fa-solid fa-share"></i>
                 </span>
-                <span class="text-[11px] font-bold text-white drop-shadow">Share</span>
+                <span class="text-[11px] font-semibold text-white drop-shadow">Share</span>
               </button>
 
-              <button type="button" onclick="openWatchView('${v.id}')" class="flex flex-col items-center gap-1 group" title="Open Full Watch Page">
-                <span class="w-11 h-11 rounded-full bg-black/60 group-hover:bg-black/80 backdrop-blur-md border border-white/15 text-solara-400 flex items-center justify-center text-sm transition">
+              <button type="button" onclick="openWatchView('${v.id}')" class="flex flex-col items-center gap-1 group" title="Watch Page">
+                <span class="w-11 h-11 rounded-full bg-black/60 group-hover:bg-black/80 backdrop-blur-md border border-white/15 text-starlight-400 flex items-center justify-center text-sm transition">
                   <i class="fa-solid fa-up-right-from-square"></i>
                 </span>
-                <span class="text-[10px] font-bold text-zinc-200 drop-shadow">Watch</span>
+                <span class="text-[10px] font-semibold text-slate-200 drop-shadow">Watch</span>
               </button>
             </div>
           </div>
@@ -2308,6 +2505,14 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       }).join('');
 
       setupScrollIntersectionObserver();
+    }
+
+    async function toggleScrollCreatorSubscribe(creatorId) {
+      const nowSubscribed = await toggleSubscription(creatorId);
+      document.querySelectorAll(`[data-scroll-sub-btn="${creatorId}"]`).forEach(btn => {
+        btn.textContent = nowSubscribed ? 'Subscribed' : 'Subscribe';
+        btn.className = `px-3 py-1 rounded-full ${nowSubscribed ? 'bg-white/20 text-white' : 'bg-white text-night-950'} text-xs font-semibold transition`;
+      });
     }
 
     function setupScrollIntersectionObserver() {
@@ -2378,7 +2583,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       });
       const icon = document.getElementById('scrollMuteIcon');
       if (icon) {
-        icon.className = state.scrollMuted ? 'fa-solid fa-volume-xmark text-sm' : 'fa-solid fa-volume-high text-sm text-solara-400';
+        icon.className = state.scrollMuted ? 'fa-solid fa-volume-xmark text-sm' : 'fa-solid fa-volume-high text-sm text-starlight-400';
       }
       showToast(state.scrollMuted ? 'Muted' : 'Sound on');
     }
@@ -2419,8 +2624,8 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const circle = document.getElementById(`scrollLikeCircle-${videoId}`);
       const countEl = document.getElementById(`scrollLikeCount-${videoId}`);
       if (circle) {
-        circle.className = `w-11 h-11 rounded-full ${nowLiked ? 'bg-solara-500 text-obsidian-950' : 'bg-black/60 text-white group-hover:bg-black/80'} backdrop-blur-md border border-white/15 flex items-center justify-center text-base transition`;
-        circle.innerHTML = `<i class="${nowLiked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>`;
+        circle.className = `w-11 h-11 rounded-full ${nowLiked ? 'bg-starlight-500 text-white' : 'bg-black/60 text-white group-hover:bg-black/80'} backdrop-blur-md border border-white/15 flex items-center justify-center text-base transition`;
+        circle.innerHTML = `<i class="${nowLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>`;
       }
       if (countEl) {
         countEl.textContent = formatCount(target.likes.length);
@@ -2445,7 +2650,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     async function loadScrollDrawerComments(videoId) {
       const listEl = document.getElementById('scrollDrawerCommentsList');
       const badgeEl = document.getElementById('scrollDrawerCommentCount');
-      listEl.innerHTML = `<p class="text-xs text-zinc-500">Loading comments...</p>`;
+      listEl.innerHTML = `<p class="text-xs text-slate-500">Loading comments...</p>`;
 
       const { data: comments, error } = await supabaseClient
         .from('comments')
@@ -2457,7 +2662,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         .order('created_at', { ascending: false });
 
       if (error) {
-        listEl.innerHTML = `<p class="text-xs text-zinc-500">Could not load comments.</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-500">Could not load comments.</p>`;
         return;
       }
 
@@ -2465,30 +2670,30 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       badgeEl.textContent = `(${rows.length})`;
 
       if (!rows.length) {
-        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-8">No comments yet. Be the first!</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">No comments yet.</p>`;
         return;
       }
 
       listEl.innerHTML = rows.map(c => {
         const authorName = c.profiles?.username || 'Viewer';
-        const color = c.profiles?.avatar_color || '#38bdf8';
+        const color = c.profiles?.avatar_color || '#3b82f6';
         const avatarContent = c.profiles?.avatar_url
           ? `<img src="${escapeHtml(c.profiles.avatar_url)}" class="w-full h-full object-cover rounded-full" alt="${escapeHtml(authorName)}" />`
           : escapeHtml(authorName.charAt(0).toUpperCase());
 
         return `
-          <div class="flex items-start gap-2.5 bg-obsidian-950/70 border border-obsidian-800 rounded-2xl p-3">
-            <button type="button" onclick="closeScrollCommentsDrawer(); openChannelView('${c.user_id}');" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-obsidian-950 shrink-0 overflow-hidden" style="background-color: ${color}">
+          <div class="flex items-start gap-2.5 bg-night-950/70 border border-night-800 rounded-xl p-3">
+            <button type="button" onclick="closeScrollCommentsDrawer(); openChannelView('${c.user_id}');" class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 overflow-hidden" style="background-color: ${color}">
               ${avatarContent}
             </button>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="closeScrollCommentsDrawer(); openChannelView('${c.user_id}');" class="text-xs font-bold text-zinc-200 hover:text-solara-400 flex items-center gap-1">
-                  ${escapeHtml(authorName)} ${renderVerifiedIcon(c.profiles?.is_verified)}
+                <button type="button" onclick="closeScrollCommentsDrawer(); openChannelView('${c.user_id}');" class="text-xs font-semibold text-slate-200 hover:text-starlight-400 flex items-center gap-1">
+                  @${escapeHtml(authorName)} ${renderVerifiedIcon(c.profiles?.is_verified)}
                 </button>
-                <span class="text-[10px] text-zinc-500">${formatTimeAgo(c.created_at)}</span>
+                <span class="text-[10px] text-slate-500">${formatTimeAgo(c.created_at)}</span>
               </div>
-              <p class="text-xs sm:text-sm text-zinc-300 mt-1 break-words">${escapeHtml(c.content)}</p>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1 break-words">${escapeHtml(c.content)}</p>
             </div>
           </div>
         `;
@@ -2545,7 +2750,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       temp.select();
       document.execCommand('copy');
       document.body.removeChild(temp);
-      showToast('Video link copied to clipboard!');
+      showToast('Link copied to clipboard');
     }
 
     document.addEventListener('keydown', (e) => {
@@ -2601,12 +2806,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
       const isVerified = Boolean(p.is_verified);
       document.getElementById('editVerifiedIcon').className = isVerified
-        ? 'fa-solid fa-circle-check text-sky-400 text-lg'
-        : 'fa-solid fa-circle-check text-zinc-500 text-lg';
+        ? 'fa-solid fa-circle-check text-starlight-400 text-lg'
+        : 'fa-solid fa-circle-check text-slate-500 text-lg';
       document.getElementById('editVerifiedPill').textContent = isVerified ? 'Verified ✓' : 'Not Verified';
       document.getElementById('editVerifiedPill').className = isVerified
-        ? 'px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/40 text-[11px] font-bold text-sky-400'
-        : 'px-2.5 py-1 rounded-full bg-obsidian-800 text-[11px] font-bold text-zinc-400';
+        ? 'px-2.5 py-0.5 rounded-full bg-starlight-500/15 border border-starlight-400/40 text-[11px] font-semibold text-starlight-400'
+        : 'px-2.5 py-0.5 rounded-full bg-night-850 text-[11px] font-semibold text-slate-400';
 
       const listEl = document.getElementById('customLinksEditorList');
       listEl.innerHTML = '';
@@ -2639,9 +2844,9 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       const row = document.createElement('div');
       row.className = 'custom-link-row grid grid-cols-12 gap-2 items-center';
       row.innerHTML = `
-        <input type="text" placeholder="Label (e.g., Website)" value="${escapeHtml(title)}" maxlength="30" class="link-title-input col-span-4 bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
-        <input type="url" placeholder="https://example.com" value="${escapeHtml(url)}" class="link-url-input col-span-7 bg-obsidian-950 border border-obsidian-700 focus:border-solara-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
-        <button type="button" onclick="this.parentElement.remove(); updateLinksCounterUI();" class="col-span-1 text-zinc-500 hover:text-red-400 p-1.5 text-center transition" title="Remove Link">
+        <input type="text" placeholder="Title (e.g., Website)" value="${escapeHtml(title)}" maxlength="30" class="link-title-input col-span-4 bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+        <input type="url" placeholder="https://example.com" value="${escapeHtml(url)}" class="link-url-input col-span-7 bg-night-950 border border-night-700 focus:border-starlight-500 rounded-lg px-3 py-2 text-xs text-white outline-none" />
+        <button type="button" onclick="this.parentElement.remove(); updateLinksCounterUI();" class="col-span-1 text-slate-500 hover:text-rose-400 p-1.5 text-center transition" title="Remove Link">
           <i class="fa-solid fa-trash text-xs"></i>
         </button>
       `;
@@ -2672,7 +2877,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         const avatarFile = document.getElementById('editAvatarInput').files[0];
         const bannerFile = document.getElementById('editBannerInput').files[0];
 
-        if (!username) throw new Error('Channel display name is required.');
+        if (!username) throw new Error('Channel name is required.');
 
         const linkRows = document.querySelectorAll('#customLinksEditorList .custom-link-row');
         const customLinks = [];
@@ -2724,7 +2929,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         state.profile = updated;
         updateAuthUI();
         closeModal('editProfileModal');
-        showToast('Channel profile saved!');
+        showToast('Channel updated');
 
         if (state.currentRoute === 'channel' && state.viewingChannelProfile?.id === state.user.id) {
           await openChannelView(state.user.id);
@@ -2737,7 +2942,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
         errBox.classList.remove('hidden');
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Save Profile';
+        saveBtn.textContent = 'Publish';
       }
     }
 
@@ -2747,12 +2952,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     function openAuthModal(mode) {
       state.authMode = mode;
       const isSignup = mode === 'signup';
-      document.getElementById('authModalTitle').textContent = isSignup ? 'Create your account' : 'Welcome back';
-      document.getElementById('authModalSubtitle').textContent = isSignup ? 'Join Solara Share & start uploading' : 'Sign in to your Solara Share account';
+      document.getElementById('authModalTitle').textContent = isSignup ? 'Create account' : 'Sign in';
+      document.getElementById('authModalSubtitle').textContent = isSignup ? 'Join Solara Share' : 'Continue to Solara Share';
       document.getElementById('signupUsernameField').classList.toggle('hidden', !isSignup);
-      document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Account' : 'Sign In';
-      document.getElementById('authSwitchText').textContent = isSignup ? 'Already have an account?' : 'New to Solara Share?';
-      document.getElementById('authSwitchBtn').textContent = isSignup ? 'Sign in' : 'Create an account';
+      document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create account' : 'Sign in';
+      document.getElementById('authSwitchText').textContent = isSignup ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('authSwitchBtn').textContent = isSignup ? 'Sign in' : 'Create account';
       document.getElementById('authErrorBox').classList.add('hidden');
       openModal('authModal');
     }
@@ -2791,7 +2996,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
           const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
           if (error) throw error;
           closeModal('authModal');
-          showToast('Signed in!');
+          showToast('Signed in');
         }
       } catch (err) {
         recordDiagnostic('Auth', err?.message || String(err), true);
@@ -2804,19 +3009,31 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
 
     async function signOutUser() {
       await supabaseClient.auth.signOut();
-      showToast('Signed out.');
-      if (['studio', 'liked'].includes(state.currentRoute)) {
+      showToast('Signed out');
+      if (['studio', 'liked', 'subscriptions'].includes(state.currentRoute)) {
         navigateTo('home');
       }
     }
 
     // =========================================================================
-    // 11. SEARCH, COOKIES, BANNER AD & UI HELPERS
+    // 11. SEARCH, COOKIES, BANNER & UI HELPERS
     // =========================================================================
+    function submitSearchForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('searchInput');
+      state.searchQuery = input ? input.value.trim() : '';
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
+      if (['watch', 'channel', 'scroll'].includes(state.currentRoute)) {
+        navigateTo('home');
+      } else {
+        loadCurrentFeed();
+      }
+    }
+
     function handleSearchInput(e) {
       state.searchQuery = e.target.value.trim();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.searchQuery);
-      if (['watch', 'channel'].includes(state.currentRoute)) {
+      if (['watch', 'channel', 'scroll'].includes(state.currentRoute)) {
         navigateTo('home');
       } else {
         loadCurrentFeed();
@@ -2843,7 +3060,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       setCookie('solara_allow_prefs', allowPrefs ? '1' : '0', 365);
       document.getElementById('cookieBanner').classList.add('hidden');
       closeModal('cookieModal');
-      showToast('Cookie preferences saved.');
+      showToast('Preferences saved');
     }
 
     function initBannerAdState() {
@@ -2902,7 +3119,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
     function updateDbBadge(connected, label) {
       const badge = document.getElementById('dbStatusBadge');
       if (!badge) return;
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-amber-400'}"></span> ${escapeHtml(label)}`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-sky-400'}"></span> ${escapeHtml(label)}`;
     }
 
     function copySetupSql() {
@@ -2913,7 +3130,7 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       temp.select();
       document.execCommand('copy');
       document.body.removeChild(temp);
-      showToast('SQL copied to clipboard!');
+      showToast('SQL copied to clipboard');
     }
 
     function shareCurrentVideo() {
@@ -2925,12 +3142,12 @@ create policy "Auth delete avatars bucket" on storage.objects for delete using (
       temp.select();
       document.execCommand('copy');
       document.body.removeChild(temp);
-      showToast('Video link copied to clipboard!');
+      showToast('Link copied to clipboard');
     }
 
     function renderVerifiedIcon(isVerified) {
       if (!isVerified) return '';
-      return `<i class="fa-solid fa-circle-check text-sky-400 text-xs shrink-0" title="Verified Creator"></i>`;
+      return `<i class="fa-solid fa-circle-check text-starlight-400 text-xs shrink-0" title="Verified"></i>`;
     }
 
     function sanitizeUrl(url) {
